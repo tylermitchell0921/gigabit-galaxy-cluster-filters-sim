@@ -8,8 +8,10 @@ import numpy as np
 from sim_package.filters import C_KMS
 from sim_package.flux import e_rate_local
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 Z_GRID_NSIGMA = 3.0           # prior: a cluster member lies within +-3 sigma of the cluster mean
 Z_GRID_STEP = 2e-5            # redshift step, about 5 km/s at z = 0.3
+# ===================== END OF USER INPUTS =====================
 
 
 def z_grid(zbar, sigma_z):

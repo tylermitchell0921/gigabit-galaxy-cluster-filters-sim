@@ -5,6 +5,7 @@ Works in redshift (z). Needs only cost_fn(edges_z, line) -> float (lower is bett
 import numpy as np
 from scipy.optimize import minimize
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 MIN_SPAN_SIGMA = 1.0                     # lower limit of the scan; below Req 2.2 (2.0) on purpose, to check it
 MAX_SPAN_SIGMA = 6.0                     # upper limit of the scan
 SPAN_STEP_SIGMA = 0.5                    # scan resolution, in units of sigma_z
@@ -15,6 +16,7 @@ XATOL = 2e-5                             # stop when widths change by less than 
 FATOL = 2.0                              # stop when the cost changes by less than this [km/s]
 MAXFEV = 300                             # most passes Nelder-Mead may use
 PENALTY = 1e6                            # cost of a filter set that breaks a limit
+# ===================== END OF USER INPUTS =====================
 
 
 def params_to_edges(half_widths_z, zbar):

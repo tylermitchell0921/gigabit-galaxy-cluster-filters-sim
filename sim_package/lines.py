@@ -4,6 +4,7 @@ import numpy as np
 from sim_package.filters import LINE_REST_NM
 
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 CONTINUUM_WINDOWS_NM = {
     "Halpha": ((651.00, 654.00), (660.00, 663.00)),
     "Ca H+K": ((390.60, 392.20), (398.20, 399.80)),
@@ -16,6 +17,7 @@ CONTINUUM_WINDOWS_NM = {
     "NII":    ((655.50, 656.00), (660.00, 662.00)),
     "SII":    ((669.00, 670.50), (674.50, 676.50)),
 }
+# ===================== END OF USER INPUTS =====================
 
 
 def split_line(wave_rest_nm, flux, line):

@@ -2,6 +2,7 @@
 Filters touch (side by side)."""
 import numpy as np
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 FILTER_PEAK = 0.80            # peak transmission (Materion meeting: 80-85% for narrow filters). Datasheet 2 nm part: 0.97
 FILTER_SHAPE = "3cavity"      # Materion MJO 009 PE, Fig. 3 (BP 532, 2 nm): flat top, steep sides, fits 1/(1+|2x|^6).
                               # "gaussian" = what Materion said in the meeting; "tophat" = Kate's second_pass shape
@@ -16,6 +17,7 @@ C_KMS = 299792.458
 LINE_REST_NM = {"Halpha": 656.46, "Ca H+K": 395.22, "G band": 430.56, "Mg b": 517.60, "Na D": 589.46, "Hbeta": 486.27}
 # Rest width of each feature [nm] = W in Req 2.3. The continuum windows either side are not from a published source; move to lines.py later.
 LINE_WIDTH_REST_NM = {"Halpha": 6.00, "Ca H+K": 6.00, "G band": 3.63, "Mg b": 3.00, "Na D": 4.65, "Hbeta": 2.87}
+# ===================== END OF USER INPUTS =====================
 # The team's four extra features of Dec 19 (OII, OIII, NII, SII; continuum windows in lines.py). These lines only fill in a
 # rest wavelength or width that is not already in the two dictionaries above, so anything typed there wins.
 # Vacuum wavelengths from the SDSS redshift line list: [O II] = midpoint of 372.71 and 372.99, [O III] 500.82, [N II] 658.53,

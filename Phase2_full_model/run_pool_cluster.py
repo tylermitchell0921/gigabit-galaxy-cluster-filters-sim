@@ -53,8 +53,10 @@ from sim_package.optimizer import optimize_all
 from Phase2_full_model.run_bullet import (LINES, N_LIST, VARY_WIDTHS, T_TOTAL_H, NOISE_CASE, N_TRAIN, N_DRAWS_TRAIN, TRAIN_SEED,
                                     N_DRAWS_FINAL, FINAL_SEED, N_FINAL)
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 POOL = os.path.join("data", "desi_clusters_training.npz")
 MIN_MEMBERS = 20                           # fewer members than this is too few to test on
+# ===================== END OF USER INPUTS =====================
 OUT_DIR = os.path.join(config.REPO, "outputs", "clusters")
 BULLET_MEDIAN = 0.478e-10                  # median brightness() of the Bullet's 48 MUSE members, for comparison only
 
@@ -247,7 +249,9 @@ def run(name, path=POOL, min_members=MIN_MEMBERS, members_path=None, level=None)
     return out
 
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 ALL_LINES = ["OII", "Ca H+K", "G band", "Hbeta", "OIII", "Mg b", "Na D", "Halpha", "NII", "SII"]
+# ===================== END OF USER INPUTS =====================
 # Where each feature's template comes from (see design()). Absorption features use the standard procedure. The forbidden lines
 # only exist in emission. The Balmer lines are tried both ways: in absorption (old galaxies) and in emission (star-forming ones).
 LINE_TEMPLATES = {"OII": ["emitters"], "OIII": ["emitters"], "NII": ["emitters"], "SII": ["emitters"], "Halpha": ["library", "emitters"],
@@ -371,7 +375,9 @@ def run_lines(names, path=POOL, min_members=MIN_MEMBERS, lines=None, jobs=None, 
     print(f"\nall done in {time.time() - t0:.0f} s")
 
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 FLUX_BIN_EDGES = [0, 20, 50, 100, 200, 300]     # |line flux| in 1e-17 erg/s/cm^2: the bin edges of data/cahk_flux_bins.csv (Kate's)
+# ===================== END OF USER INPUTS =====================
 
 
 def line_flux_1e17(cluster, line):

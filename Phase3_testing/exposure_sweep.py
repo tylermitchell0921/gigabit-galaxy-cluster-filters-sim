@@ -17,9 +17,11 @@ from sim_package.pipeline import prepare, run_pass
 from Phase2_full_model.run_bullet import NOISE_CASE, TRAIN_SEED, EMITTER_FRACTION, TRAIN_ON, FINAL_SEED
 
 OUT_DIR = os.path.join(config.REPO, "outputs")
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 TIMES_H = [12, 24, 48, 96, 192, 480, 960, 2400, 4800, 10000, 50000, 1000000]   # total hours, shared equally between the filters
 N_DRAWS = 60                               # noise draws per time (fewer than run_bullet's 120, to keep this to a minute or two)
 HALF = 0.5                                 # "measured" = correct in at least this share of the observations
+# ===================== END OF USER INPUTS =====================
 
 
 def chosen():

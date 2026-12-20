@@ -3,7 +3,9 @@ Same form as Kate's objective() in second_pass: rms + 1000 * miss [km/s], with w
 """
 import numpy as np
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 MISS_PENALTY_KMS = 1000.0     # Kate's objective(): each lost galaxy costs 1000 / N km/s
+# ===================== END OF USER INPUTS =====================
 
 
 def score(dv, measured, tol_kms):

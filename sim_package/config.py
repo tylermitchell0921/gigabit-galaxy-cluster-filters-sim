@@ -6,6 +6,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GIGABIT_DIR = os.path.join(REPO, "GigaBIT_package")
 DATA_DIR = os.path.join(REPO, "data")
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 # wavelengths for GigaBIT
 WAVELENGTH_MIN_NM = 300         # GigaBIT wavelength floor (Xu)
 WAVELENGTH_MAX_NM = 1000        # GigaBIT wavelength ceiling (Xu)
@@ -42,3 +43,4 @@ COSMIC_RAY_FRAME_S = 360.0      # length of one frame [s]. A hit spoils a pixel 
 # APERTURE_ENCLOSED_FRAC = 1.0                       # Gia-E assumes all star light is in the aperture
 PHOT_APERTURE_DIAM_ARCSEC = 3.0   # galaxy: 
 APERTURE_ENCLOSED_FRAC = 1.0       # galaxy:
+# ===================== END OF USER INPUTS =====================

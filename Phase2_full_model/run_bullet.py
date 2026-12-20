@@ -21,6 +21,7 @@ from sim_package.spectra import (load_bullet, load_sdss, with_redshifts, build_t
 from sim_package.pipeline import prepare, run_pass, rescore, calibrate_ambiguity, wrong_fraction, MAX_WRONG_FRACTION, VERR_FRAC
 from sim_package.optimizer import optimize_all
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 TRAIN_ON = "sdss"                         # "sdss" or "bullet": where the training spectra and templates come from
 from sim_package.spectra import TRAINING_FILE       # which file TRAIN_ON = 'sdss' reads (set in spectra.py)
 EMITTER_FRACTION = None                   # fraction of members with Halpha in emission. None = measure it from the target's spectra.
@@ -41,6 +42,7 @@ FINAL_SEED = 999                          # different from every training seed
 N_FINAL = 5                               # how many of the best sets to re-score on the real redshifts
 OUTPUT_DIR = os.path.join(config.REPO, "outputs")   # results are saved here, so plots do not need a rerun
 PLOT_AT_SETS = (50, 100, 150, 200, 250)   # show the filter set being tried at these points (this run scores about 253 sets); () = no plots
+# ===================== END OF USER INPUTS =====================
 
 
 def main():

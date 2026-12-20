@@ -84,13 +84,18 @@ def say(text=""):
     LOG.append(str(text))
 
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 LINE = "Ca H+K"
 N_NARROW = [4, 6, 8]                       # narrow filters tried; with the 2 break filters: 6, 8, 10 in all (F2: at most 10)
+# ===================== END OF USER INPUTS =====================
 MIN_FILTERS = 4                            # the fit has 3 unknowns (brightness, feature depth, redshift), so at least 4 filters
 OUT_DIR = os.path.join(config.REPO, "outputs")
 BASE = os.path.join(OUT_DIR, "bullet_cluster_full_assessment")        # everything a run saves goes under here; set_output() sets it for the cluster
+CLUSTER_TABLE = os.path.join(config.REPO, "usable_clusters.csv")     # the table of clusters that can be run; "list" adds new ones to it
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 MEMBER_FILES = ["data/desi_mergers.npz", "data/desi_clusters_training.npz", "data/sdss_clusters_training.npz"]   # searched in this order
 MIN_MEMBERS = 20                           # a cluster needs at least this many galaxies with spectra to be tested on (run_pool_cluster.py's limit)
+# ===================== END OF USER INPUTS =====================
 BULLET_MEDIAN = 0.478e-10                  # median brightness() of the Bullet's 48 MUSE members, for comparison only (as in run_pool_cluster.py)
 BLUE_END_REST_NM = 360.0                   # blue end of the training spectra (rest frame)
 # What changes from cluster to cluster, where the value comes from, and where to change it. Printed by "list".
@@ -189,6 +194,52 @@ def load_target(name="Bullet", members_file=None):
                     catalogue_z=float(np.median(data["cluster_z"][idx])) if "cluster_z" in data else None)
     sys.exit(f"no cluster named {name!r} with at least {MIN_MEMBERS} galaxies. Looked in: data/clusters.csv ({'listed, but --members was given' if in_table else 'not listed'}); "
              + "; ".join(tried) + ".  See:  python3 -m Phase3_testing.cluster_full_assessment list")
+
+
+TABLE_COLUMNS = ["cluster", "spectra", "members", "z", "sigma_v_kms", "set_z", "set_sigma_v_kms", "published_z", "published_sigma_v_kms", "note"]
+
+
+def spectra_label(target):
+    """How usable_clusters.csv names where a cluster's spectra come from: "MUSE", or "<survey> (<file>)"."""
+    if target["info"] is not None:
+        return "MUSE"
+    return f"{survey_of(target['members_file'])} ({target['members_file']})"
+
+
+def read_cluster_table():
+    """usable_clusters.csv as a table, or None if the file is not there yet."""
+    if not os.path.exists(CLUSTER_TABLE):
+        return None
+    return pd.read_csv(CLUSTER_TABLE, dtype={"cluster": str, "spectra": str})
+
+
+def update_cluster_table(targets):
+    """Add to usable_clusters.csv every cluster of the list that is not in it yet. Rows already there are left as they are,
+    so numbers typed into set_z and set_sigma_v_kms stay. Returns the number of rows added."""
+    new = pd.DataFrame({"cluster": targets["cluster"].astype(str), "spectra": targets["spectra"], "members": targets["members"],
+                        "z": targets["z (members)"], "sigma_v_kms": targets["sigma_v km/s (members)"], "set_z": "", "set_sigma_v_kms": "",
+                        "published_z": targets["published z"], "published_sigma_v_kms": targets["published sigma_v km/s"], "note": targets["note"]})[TABLE_COLUMNS]
+    old = read_cluster_table()
+    if old is None:
+        new.to_csv(CLUSTER_TABLE, index=False)
+        return len(new)
+    have = set(zip(old["cluster"], old["spectra"]))
+    extra = new[[(c, s) not in have for c, s in zip(new["cluster"], new["spectra"])]]
+    if len(extra):
+        pd.concat([old, extra], ignore_index=True).to_csv(CLUSTER_TABLE, index=False)
+    return len(extra)
+
+
+def set_values(target):
+    """(set_z, set_sigma_v_kms) typed into usable_clusters.csv for this cluster; None where the cell is blank or the cluster is not listed."""
+    table = read_cluster_table()
+    if table is None:
+        return None, None, "usable_clusters.csv not made yet (the list command makes it)"
+    row = table[(table["cluster"].str.lower() == str(target["name"]).lower()) & (table["spectra"] == spectra_label(target))]
+    if not len(row):
+        return None, None, "not in usable_clusters.csv yet (the list command adds it)"
+    value = lambda v: None if pd.isna(v) or str(v).strip() == "" else float(v)
+    return value(row["set_z"].iloc[0]), value(row["set_sigma_v_kms"].iloc[0]), "listed in usable_clusters.csv"
 
 
 def without_own(path, target):
@@ -351,10 +402,18 @@ def main(name="Bullet", train=None, show=True, members_file=None):
     tag, train_label = training_tag(train)
     cluster, info = target_cluster["members"], target_cluster["info"]
     zbar, sigma_z, sigma_v = cluster.zbar, cluster.sigma_z, cluster.sigma_v
+    set_z, set_sigma_v, table_note = set_values(target_cluster)                # numbers typed into usable_clusters.csv replace the members' values
+    if set_z is not None or set_sigma_v is not None:
+        zbar = cluster.zbar if set_z is None else set_z
+        sigma_v = cluster.sigma_v if set_sigma_v is None else set_sigma_v
+        sigma_z = sigma_v * (1.0 + zbar) / C_KMS
     tol = VERR_FRAC * sigma_v
     bands = [(lo * (1 + zbar), hi * (1 + zbar)) for lo, hi in xf.BREAK_BANDS_REST_NM]
     say("0. Inputs")
     say(f"   cluster     : {cluster.name}, {cluster.n} member galaxies with spectra; mean z {zbar:.4f}, sigma_v {sigma_v:.0f} km/s")
+    say(f"   table       : {table_note}"
+        + ("" if set_z is None else f"; redshift set to {set_z:.4f} there (members give {cluster.zbar:.4f})")
+        + ("" if set_sigma_v is None else f"; sigma_v set to {set_sigma_v:.0f} km/s there (members give {cluster.sigma_v:.0f})"))
     say(f"   spectra     : {target_cluster['source']}; median brightness {np.median(brightness(cluster)) / BULLET_MEDIAN:.1f} x the Bullet members'")
     say(f"   feature     : {LINE}, rest {LINE_REST_NM[LINE]:.2f} nm, observed at {LINE_REST_NM[LINE] * (1 + zbar):.2f} nm")
     say(f"   telescope   : {config.APERTURE_M} m, {config.PIXEL_SCALE_ARCSEC} arcsec per pixel, read noise {config.READ_NOISE_E} e-, dark current {config.DARK_CURRENT_E_S} e-/pixel/s, "
@@ -1082,6 +1141,7 @@ def list_targets():
     t = t.sort_values(["spectra", "z (members)"], key=lambda col: col.map(lambda v: (0 if v == "MUSE" else 1, v)) if col.name == "spectra" else col, kind="stable").reset_index(drop=True)
     os.makedirs(OUT_DIR, exist_ok=True)
     t.to_csv(os.path.join(OUT_DIR, "cluster_full_assessment_targets.csv"), index=False)
+    added = update_cluster_table(t)
     print(f"Clusters that can be assessed now ({len(t)}): python3 -m Phase3_testing.cluster_full_assessment <cluster> all\n")
     show = t.drop(columns=["note", "published sigma_v km/s"]).rename(columns={"z (members)": "z", "sigma_v km/s (members)": "sigma_v", "accuracy limit sigma_v/3 km/s": "sigma_v/3",
                   f"{LINE} observed nm": "line nm", "min span of narrow set nm (4 sigma)": "min span nm", "break filter 1 nm": "break 1 nm", "break filter 2 nm": "break 2 nm",
@@ -1098,6 +1158,7 @@ def list_targets():
     print(f"\nSAME FOR EVERY CLUSTER: {SAME_FOR_EVERY_CLUSTER}")
     pd.DataFrame(WHAT_CHANGES, columns=["what", "where its value comes from", "where to change it"]).to_csv(os.path.join(OUT_DIR, "cluster_full_assessment_what_changes.csv"), index=False)
     print(f"\nsaved outputs/cluster_full_assessment_targets.csv and outputs/cluster_full_assessment_what_changes.csv")
+    print(f"usable_clusters.csv: {added} cluster(s) added; rows already there were left as they are")
 
 
 def by_redshift(t, show=False):

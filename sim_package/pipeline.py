@@ -8,6 +8,7 @@ from sim_package.noise import SNR_filters
 from sim_package.fit import z_grid, template_counts, fit_counts
 from sim_package.cost import score
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 DETECT_SIGMA = 3.0            # Req 3.2: feature detected at 3 sigma or better
 VERR_FRAC = 1.0 / 3.0         # accuracy goal (team, Dec 16): a velocity counts as correct within sigma_v / 3 (406 km/s for the Bullet).
                               # An error of sigma_v/3 inflates the measured velocity spread by about 5% (added in quadrature).
@@ -20,6 +21,7 @@ AMBIGUITY_GRID = np.arange(0.0, 12.01, 0.25)   # candidate ambiguity thresholds 
 NOISE_CASES = {
     "as_coded": {},
 }
+# ===================== END OF USER INPUTS =====================
 
 
 def prepare(edges_nm, templates, zbar, sigma_z, shape=None):

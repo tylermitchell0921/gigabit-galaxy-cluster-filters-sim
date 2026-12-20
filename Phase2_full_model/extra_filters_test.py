@@ -34,6 +34,7 @@ from sim_package.pipeline import DETECT_SIGMA, VERR_FRAC
 from Phase2_full_model.run_bullet import T_TOTAL_H, TRAIN_SEED, TRAIN_ON, N_DRAWS_FINAL, FINAL_SEED, EMITTER_FRACTION
 
 OUT_DIR = os.path.join(config.REPO, "outputs")
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 BREAK_BANDS_REST_NM = ((385.0, 395.0), (400.0, 410.0))    # D_n(4000) bands, Balogh et al. 1999
 FLANK_NM = 10.0                            # width of each flank filter in the on/off case (not set by a requirement or a source)
 GOF_VETO = False                           # True: also reject fits whose chi-squared is too large (see GOF_P)
@@ -42,6 +43,7 @@ BROAD_SHORT_H = 1.0                        # in the "short" time split, each bro
 N_INTERLOPERS = 300
 Z_INTERLOPER = (0.02, 0.35)                # interloper redshifts, uniform, excluding the cluster +- 4 sigma (limits set by SDSS coverage)
 N_DRAWS_INTERLOPER = 20
+# ===================== END OF USER INPUTS =====================
 spectra.TEMPLATE_PAD_NM = 30.0             # this script only: templates must cover the broad filters at every trial redshift
 
 

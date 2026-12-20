@@ -11,12 +11,15 @@ from sim_package.lines import split_line, CONTINUUM_WINDOWS_NM
 
 BULLET_DIR = os.path.join(config.REPO, "bullet_data", "bullet_dataset")
 MUSE_TO_SI = 1e-13            # MUSE flux unit 1e-20 erg/s/cm^2/A  ->  W/m^2 per metre of wavelength
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 TRAINING_FILE = "sdss_training.npz"       # the training spectra in data/ that load_sdss() reads by default. Files in the same format:
                                           #   sdss_training.npz           SDSS field galaxies at the Bullet's redshift (data_scripts/export_sdss.py)
                                           #   desi_training.npz           DESI field galaxies at the Bullet's redshift (export_desi.py)
                                           #   desi_clusters_training.npz  DESI galaxies inside a random sample of rich clusters (export_desi_clusters.py)
+# ===================== END OF USER INPUTS =====================
 SDSS_PATH = os.path.join(config.REPO, "data", TRAINING_FILE)
 SDSS_TO_SI = 1e-10            # SDSS flux unit 1e-17 erg/s/cm^2/A  ->  W/m^2 per metre of wavelength
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 BRIGHTNESS_WINDOW_NM = (480.0, 600.0)   # rest-frame window used to compare galaxy brightnesses (covered by MUSE and SDSS)
 EMITTER_EW_NM = 0.3           # a galaxy is an "emitter" if Halpha (+[N II]) is in emission by more than 3 A equivalent width.
                               # 3 A is the usual line between retired and line-emitting galaxies (Cid Fernandes et al. 2011, from memory: check before citing)
@@ -24,6 +27,7 @@ TEMPLATE_PAD_NM = 25.0        # templates cover the line +- this much, rest fram
 TEMPLATE_STEP_NM = 0.02       # template sampling, rest frame
 TEMPLATE_MIN_REST_NM = 361.0  # templates do not reach bluer than this: 1 nm inside the blue end of the SDSS training grid (export_sdss.py REST_GRID_NM, 360 nm).
                               # Only OII is affected (its template covers 361 nm upward instead of line - 25 nm).
+# ===================== END OF USER INPUTS =====================
 
 
 @dataclass

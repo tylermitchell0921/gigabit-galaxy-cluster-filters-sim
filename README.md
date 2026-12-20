@@ -4,6 +4,19 @@ Given a galaxy cluster, the simulation chooses a set of narrowband filters for G
 cluster's galaxies would get a correct radial velocity from images through those filters.
 All commands are run from the top folder of the repo.
 
+# Top folder: where a user starts
+
+run_simulation.py: the one file to edit and run. inputs at the top (cluster, what to run, training set, plots on or off), and a function run() that looks the cluster up in usable_clusters.csv and runs the full assessment on it.
+
+usable_clusters.csv: table of the clusters that can be run, one row each
+    -where the spectra come from, number of members
+    -redshift and velocity dispersion measured from the members
+    -set_z, set_sigma_v_kms: blank. type a number to make a run use it instead of the members' value
+    -published values, for comparison
+the list command adds new clusters to it and leaves existing rows alone.
+
+USER_INPUTS.md: every value a user may change and every switch, file by file. in each file these sit between the lines USER INPUTS and END OF USER INPUTS.
+
 # sim_package: shared functions used by more than one phase
 
 config.py: settings file. holds all numbers and paths that the other files need, including
@@ -50,7 +63,7 @@ clusters.py: reads data/clusters.csv. redshift, velocity spread, member redshift
 
 # Phase1_baseline: signal and noise, from Emma's code
 
-check_noise.py: checks signal and noise against independent calculations, and shows where the noise comes from.
+check_noise.py: checks signal and noise against independent calculations, and shows where the noise comes from. uses the set chosen by run_bullet.py, so run that first.
 
 test_match_emma_noise.py: noise.py against Emma's Gia-E.
 
@@ -117,6 +130,17 @@ outputs/: made by the scripts when they run.
 # How to use
 
 Packages needed: numpy, scipy, pandas, pyarrow, matplotlib, astropy. For data_scripts/: astroquery and requests.
+
+The short way: open run_simulation.py, set the inputs at the top, and run it.
+
+    python3 run_simulation.py
+
+    CLUSTER     = "Bullet"        # a name from usable_clusters.csv
+    WHAT_TO_RUN = "assess"        # "assess", "list", "table" or "summary"
+    TRAINING    = "sdss_field"    # "sdss_field", "sdss_clusters", "desi_clusters" or "all"
+    SHOW_PLOTS  = False
+
+The same from the command line:
 
     python3 -m Phase3_testing.cluster_full_assessment list              # every cluster that can be run now, with its values
     python3 -m Phase3_testing.cluster_full_assessment Bullet all        # the Bullet, three training sets, without and with break filters
@@ -205,6 +229,8 @@ Same for every cluster: 48 h in total shared equally between the filters, the fi
 
 # Changing the inputs
 
+USER_INPUTS.md lists every one, with its delivered value and what it does. In short:
+
 telescope, camera, sky, aperture, cosmic rays: sim_package/config.py
 
 spectral features and their rest wavelengths: sim_package/filters.py (LINE_REST_NM), sim_package/lines.py (continuum windows)
@@ -215,7 +241,7 @@ which features, how many filters, exposure time, seeds: top of Phase2_full_model
 
 accuracy and reliability rules: top of sim_package/pipeline.py
 
-the cluster: data/clusters.csv
+the cluster: CLUSTER in run_simulation.py. its redshift or velocity dispersion by hand: set_z, set_sigma_v_kms in usable_clusters.csv. a new MUSE cluster: a row in data/clusters.csv
 
 the training set: --train, or TRAINING_FILE at the top of sim_package/spectra.py
 
@@ -225,7 +251,7 @@ every requirement, without and with the break filters, for any cluster: python3 
 
 requirements, for the set chosen by run_bullet.py: python3 -m Phase3_testing.validate
 
-signal and noise against independent calculations: python3 -m Phase1_baseline.check_noise
+signal and noise against independent calculations (after run_bullet.py): python3 -m Phase1_baseline.check_noise
 
 noise formula against Emma's Gia-E: python3 -m Phase1_baseline.test_match_emma_noise
 

@@ -21,8 +21,10 @@ from sim_package.filters import C_KMS
 from sim_package.spectra import load_bullet, select
 
 TABLE_PATH = os.path.join(config.REPO, "data", "clusters.csv")
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 SDSS_HALF_RANGE_Z = 0.001     # SDSS training galaxies are taken within this of the cluster redshift: the team's Bullet query
                               # (z 0.295 to 0.297 for a cluster at 0.296) applied to every cluster
+# ===================== END OF USER INPUTS =====================
 HALPHA_RED_EDGE_NM = 663.00   # red end of the Halpha continuum window (lines.py); a spectrum must reach it to tell emitters apart
 MUSE_RED_LIMIT_NM = 935.0     # red end of the MUSE spectra
 

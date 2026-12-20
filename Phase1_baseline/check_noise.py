@@ -20,9 +20,11 @@ from sim_package.noise import SNR_filters
 from sim_package.spectra import load_bullet, brightness
 from Phase2_full_model.run_bullet import T_TOTAL_H
 
+# ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 TOLERANCE = 0.01              # the two flux calculations must agree to 1% (Req 5.5 asks for 0.01 mag, about 0.92%)
 N_TRIALS = 400                # Monte Carlo apertures; the scatter of a standard deviation from N trials is 1/sqrt(2N) = 3.5%
 MC_TOLERANCE = 0.10
+# ===================== END OF USER INPUTS =====================
 
 
 def main():
