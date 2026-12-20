@@ -95,7 +95,7 @@ CLUSTER_TABLE = os.path.join(config.REPO, "usable_clusters.csv")     # the table
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 MEMBER_FILES = ["data/desi_mergers.npz", "data/desi_clusters_training.npz", "data/sdss_clusters_training.npz"]   # searched in this order
 MIN_MEMBERS = 20                           # a cluster needs at least this many galaxies with spectra to be tested on (run_pool_cluster.py's limit)
-PREFER_PUBLISHED_SIGMA_V = True             # True: a run uses a cluster's published velocity spread when usable_clusters.csv has one.
+PREFER_PUBLISHED_SIGMA_V = False            # True: a run uses a cluster's published velocity spread when usable_clusters.csv has one.
                                            # False: it uses the spread measured from the members (a number in set_sigma_v_kms wins either way)
 # ===================== END OF USER INPUTS =====================
 BULLET_MEDIAN = 0.478e-10                  # median brightness() of the Bullet's 48 MUSE members, for comparison only (as in run_pool_cluster.py)

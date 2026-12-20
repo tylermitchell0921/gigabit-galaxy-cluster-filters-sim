@@ -1,6 +1,6 @@
 cluster,spectra,members,z,sigma_v_kms,published_z,published_sigma_v_kms,set_z,set_sigma_v_kms,sigma_v_used_kms,sigma_v_from,note
-Bullet,MUSE,48,0.297,1217,0.296,1283.0,,,1283,published,
-SMACS2031,MUSE,47,0.3399,1435,0.3416,1531.0,,,1531,published,
+Bullet,MUSE,48,0.297,1217,0.296,1283.0,,,1217,members,
+SMACS2031,MUSE,47,0.3399,1435,0.3416,1531.0,,,1435,members,
 234,DESI (data/desi_clusters_training.npz),30,0.0884,1075,0.0864,,,,1075,members,
 1249,DESI (data/desi_clusters_training.npz),30,0.0976,694,0.0972,,,,694,members,
 65,DESI (data/desi_clusters_training.npz),30,0.1673,996,0.17,,,,996,members,

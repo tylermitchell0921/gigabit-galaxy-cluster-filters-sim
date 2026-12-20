@@ -148,7 +148,7 @@ The full assessment imports these, so they apply to every cluster.
 | N_NARROW (cluster_full_assessment.py) | [4, 6, 8] | list | narrow filters tried together with the two break filters |
 | MEMBER_FILES (cluster_full_assessment.py) | mergers, DESI clusters, SDSS clusters | list | files searched for a cluster's galaxies, in this order |
 | MIN_MEMBERS (cluster_full_assessment.py) | 20 | number | fewest member galaxies a cluster needs |
-| PREFER_PUBLISHED_SIGMA_V (cluster_full_assessment.py) | True | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
+| PREFER_PUBLISHED_SIGMA_V (cluster_full_assessment.py) | False | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
 | TIMES_H (exposure_sweep.py) | 12 to 1,000,000 | list | total exposure times of the sweep |
 | N_DRAWS (exposure_sweep.py) | 60 | number | noise draws per exposure time in the sweep (the full assessment uses it too) |
 | HALF (exposure_sweep.py) | 0.5 | number | a galaxy is "measured" if correct in at least this share of observations |
