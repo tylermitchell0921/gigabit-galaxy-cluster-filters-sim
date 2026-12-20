@@ -45,6 +45,7 @@ PLOT_AT_SETS = (50, 100, 150, 200, 250)   # show the filter set being tried at t
 # ===================== END OF USER INPUTS =====================
 
 
+# Steps 1 to 5 at the top of this file: design filter sets on the training clusters, test the best on the real members, choose one and save it.
 def main():
     cluster = load_bullet()
     zbar, sigma_z = cluster.zbar, cluster.sigma_z

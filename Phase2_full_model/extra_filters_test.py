@@ -100,6 +100,7 @@ def run(cluster, prep, half, times_s, n_draws, seed, gof=False):
     return dict(dv=dv, passes_checks=ok, dchi2_alt=dchi2, tol_kms=tol_kms)
 
 
+# Compare the chosen narrow set alone with the same set plus each layout of extra broad filters, on the Bullet members and on non-members.
 def main():
     chosen = pd.read_csv(os.path.join(OUT_DIR, "chosen_filter_set.csv"))
     line = chosen["line"].iloc[0]

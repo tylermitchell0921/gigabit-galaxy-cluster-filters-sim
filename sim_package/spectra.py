@@ -38,15 +38,19 @@ class Cluster:
     rest: list
     name: str = ""
 
+    # Number of galaxies.
     @property
     def n(self): return len(self.ids)
 
+    # Mean redshift of the galaxies.
     @property
     def zbar(self): return float(np.mean(self.z))
 
+    # Spread (standard deviation) of the galaxies' redshifts.
     @property
     def sigma_z(self): return float(np.std(self.z, ddof=1))
 
+    # The same spread as a velocity.
     @property
     def sigma_v(self): return C_KMS * self.sigma_z / (1.0 + self.zbar)       # km/s, cluster rest frame
 

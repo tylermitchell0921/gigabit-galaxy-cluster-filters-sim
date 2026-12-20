@@ -24,6 +24,7 @@ HALF = 0.5                                 # "measured" = correct in at least th
 # ===================== END OF USER INPUTS =====================
 
 
+# Line, filter edges and ambiguity threshold of the set chosen by run_bullet.py.
 def chosen():
     c = pd.read_csv(os.path.join(OUT_DIR, "chosen_filter_set.csv"))
     line = c["line"].iloc[0]
@@ -37,6 +38,7 @@ def chosen():
     raise RuntimeError("chosen_filter_set.csv does not match the saved run: rerun run_bullet.py")
 
 
+# Observe the Bullet through the chosen set at each total exposure time, and report how many galaxies are measured.
 def main():
     line, edges, threshold = chosen()
     cluster = load_bullet()

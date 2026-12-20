@@ -60,6 +60,7 @@ def optimize_one(cost_fn, line, n, zbar, sigma_z, min_w_z, start):
 
     start : n/2 widths to start from (use the result of scan_equal)
     """
+    # Cost of the set with these widths; a large penalty if a width or the span is outside its limits.
     def f(widths):
         widths = np.asarray(widths, float)
         half_span = widths.sum()

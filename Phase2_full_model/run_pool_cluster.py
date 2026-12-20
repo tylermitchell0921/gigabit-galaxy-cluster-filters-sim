@@ -61,6 +61,7 @@ OUT_DIR = os.path.join(config.REPO, "outputs", "clusters")
 BULLET_MEDIAN = 0.478e-10                  # median brightness() of the Bullet's 48 MUSE members, for comparison only
 
 
+# The spectra of a cluster file, and the cluster name of each galaxy.
 def load_pool(path):
     data = np.load(os.path.join(config.REPO, path))
     if "cluster" not in data:
@@ -69,6 +70,7 @@ def load_pool(path):
     return load_sdss(os.path.join(config.REPO, path)), names
 
 
+# Table of the clusters in a file that have enough members: members, redshift, velocity spread, emitters, brightness against the Bullet.
 def candidates(path, min_members=MIN_MEMBERS):
     pool, names = load_pool(path)
     b = brightness(pool)
@@ -175,6 +177,7 @@ def design(members, others, lines, template_from="library", say=print, fixed_edg
     if not used:
         return [], facts
 
+    # Cost and ambiguity threshold of one filter set, from all the training clusters.
     def train(edges_z, line):
         prep = prepare(edges_to_nm(edges_z, line), templates[line], zbar, sigma_z)
         passes = [run_pass(c, prep, half, T_TOTAL_H, NOISE_CASE, N_DRAWS_TRAIN, seed=k) for k, (c, half) in enumerate(training)]
@@ -212,6 +215,7 @@ def choose(rows):
     return min(complete or reliable or rows, key=lambda x: x["cost"]), bool(complete)
 
 
+# Design a filter set for one cluster, test it on the cluster's members, print the result and save it.
 def run(name, path=POOL, min_members=MIN_MEMBERS, members_path=None, level=None):
     members, others, tag, label = members_and_others(name, path, min_members, members_path, level)
     zbar, sigma_v, tol_kms = members.zbar, members.sigma_v, VERR_FRAC * members.sigma_v
@@ -285,6 +289,7 @@ def feature_job(job):
                 sets_scored=facts["sets_scored"], seconds=facts["seconds"])
 
 
+# Feature name for tables and figures; Halpha and Hbeta are marked emission or absorption.
 def feature_label(line, template_from):
     return line + ((" (emission)" if template_from == "emitters" else " (absorption)") if line in ("Halpha", "Hbeta") else "")
 
@@ -767,6 +772,7 @@ def lines_summary(show=True):
     grid = t.pivot_table(index="feature", columns="cluster", values="correct_pct", aggfunc="first", dropna=False).reindex(index=feats, columns=order)
     ok = t.assign(r=(t["reliable"] == True).astype(float)).pivot_table(index="feature", columns="cluster", values="r", aggfunc="first", dropna=False).reindex(index=feats, columns=order)
 
+    # One cell of the cluster-by-feature grid as text: the percentage, * where the set is not reliable, - where there is no run.
     def cell(feat, c):
         v = grid.loc[feat, c]
         return "-" if not np.isfinite(v) else f"{v:.0f}{'' if ok.loc[feat, c] == 1 else '*'}"
@@ -882,6 +888,7 @@ def batch(path, min_members, jobs, members_path=None, level=None):
     print(f"{len(names)} clusters with at least {min_members} galaxies; {jobs} at a time; each run's printout is kept in {log_dir}")
     t0 = time.time()
 
+    # Run one cluster in its own process, keep its output in a log file, and print its last result line.
     def one(name):
         log = os.path.join(log_dir, f"pool_{name}{'' if level is None else '_at_' + str(level)}.txt")
         with open(log, "w") as f:
@@ -898,7 +905,9 @@ def batch(path, min_members, jobs, members_path=None, level=None):
     summary()
 
 
+# Read the command line and run the command asked for.
 def main(argv):
+    # The value that follows a flag on the command line, or the default.
     def option(flag, default=None):
         return argv[argv.index(flag) + 1] if flag in argv else default
 

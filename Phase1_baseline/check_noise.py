@@ -27,6 +27,7 @@ MC_TOLERANCE = 0.10
 # ===================== END OF USER INPUTS =====================
 
 
+# Run the checks listed at the top of this file on the chosen filter set, and print pass or fail for each.
 def main():
     chosen = pd.read_csv(os.path.join(config.REPO, "outputs", "chosen_filter_set.csv"))
     edges = np.append(chosen["lower_edge_nm"].to_numpy(float), chosen["upper_edge_nm"].iloc[-1])

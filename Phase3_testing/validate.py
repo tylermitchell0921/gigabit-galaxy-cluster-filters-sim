@@ -22,6 +22,7 @@ from Phase2_full_model.run_bullet import TRAIN_ON
 OUT_DIR = os.path.join(config.REPO, "outputs")
 
 
+# Check the saved run_bullet.py result against each requirement, and print pass or fail for each.
 def main():
     chosen = pd.read_csv(os.path.join(OUT_DIR, "chosen_filter_set.csv"))
     line = chosen["line"].iloc[0]

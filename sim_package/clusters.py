@@ -29,6 +29,7 @@ HALPHA_RED_EDGE_NM = 663.00   # red end of the Halpha continuum window (lines.py
 MUSE_RED_LIMIT_NM = 935.0     # red end of the MUSE spectra
 
 
+# One row of data/clusters.csv: a MUSE cluster's names, redshift, velocity spread, member window and file paths.
 @dataclass
 class ClusterInfo:
     name: str
@@ -48,9 +49,11 @@ class ClusterInfo:
     emitter_fraction: object  # None = measure from the members
     interest: str
 
+    # The velocity spread as a spread in redshift.
     @property
     def sigma_z(self): return self.sigma_v * (1.0 + self.z) / C_KMS
 
+    # Redshift range of this cluster's own SDSS training query.
     @property
     def sdss_z_range(self): return (round(self.z - SDSS_HALF_RANGE_Z, 4), round(self.z + SDSS_HALF_RANGE_Z, 4))
 
@@ -60,14 +63,17 @@ class ClusterInfo:
         return HALPHA_RED_EDGE_NM * (1.0 + self.z) <= MUSE_RED_LIMIT_NM
 
 
+# data/clusters.csv as a table, one row per cluster.
 def table():
     return pd.read_csv(TABLE_PATH, dtype={"name": str, "atlas_folder": str, "catalogue_stem": str, "catalogue_version": str}).set_index("name", drop=False)
 
 
+# Names of the clusters in data/clusters.csv.
 def names():
     return list(table()["name"])
 
 
+# Everything the table holds about one cluster (the name is not case-sensitive), with the default paths filled in.
 def get(name):
     t = table()
     match = [n for n in t.index if n.lower() == str(name).lower()]

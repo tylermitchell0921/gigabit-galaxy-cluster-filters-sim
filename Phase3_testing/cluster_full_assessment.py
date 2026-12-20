@@ -150,6 +150,7 @@ def pool_names(data):
     return np.array([n[:-2] if n.endswith(".0") else n for n in data["cluster"].astype(str)])
 
 
+# Survey name (DESI or SDSS) from a member file's name.
 def survey_of(path):
     base = os.path.basename(path).lower()
     return "DESI" if base.startswith("desi") else "SDSS" if base.startswith("sdss") else os.path.splitext(base)[0]
@@ -288,6 +289,7 @@ def tidy_old_layout():
                 os.remove(os.path.join(BASE, name))
 
 
+# Path of the saved numbers of the run with this training set.
 def run_json(tag):
     return os.path.join(BASE, "full_output", f"{tag}_run.json")
 
@@ -340,10 +342,12 @@ TRAININGS = [(None, "sdss_field", "SDSS field galaxies at the Bullet's redshift 
 TRAINING_TITLES = {"sdss_field": "SDSS Field Galaxies", "sdss_clusters": "SDSS Cluster Galaxies", "desi_clusters": "DESI Cluster Galaxies"}   # for figure titles
 
 
+# Name of a training set for figure titles.
 def training_title(tag):
     return TRAINING_TITLES.get(tag, tag.replace("_", " ").title())
 
 
+# Short name and description of a training set, from its file path.
 def training_tag(train):
     for path, tag, label in TRAININGS:
         if path == train:
@@ -396,6 +400,7 @@ def draw_layout(ax, edges, bands, cluster, title, x_range=None, title_size=10):
     ax.set_ylabel("Transmission"); ax.set_title(title, fontsize=title_size)
 
 
+# The whole assessment of one cluster with one training set: steps 0 to 7 at the top of this file. Returns True if the set with break filters fails no checked requirement.
 def main(name="Bullet", train=None, show=True, members_file=None):
     target_cluster = load_target(name, members_file)
     set_output(target_cluster["slug"])
@@ -444,6 +449,7 @@ def main(name="Bullet", train=None, show=True, members_file=None):
     templates_narrow = build_templates(library, LINE)[0]       # exactly run_bullet.py's templates, for the narrow filters alone
     _spectra.TEMPLATE_PAD_NM = wide_pad
 
+    # Observe every training cluster through one filter set (narrow edges plus extra bands).
     def passes_for(edges_nm, extra, n_draws=N_DRAWS_TRAIN):
         prep = xf.prepare(edges_nm, extra, templates, zbar, sigma_z)
         times = np.full(len(prep["T"]), T_TOTAL_H * 3600.0 / len(prep["T"]))
@@ -832,6 +838,7 @@ def main(name="Bullet", train=None, show=True, members_file=None):
         d_ = round(b - a, digits)
         return "no change" if d_ == 0 else f"{d_:+.{digits}f}"
 
+    # The exposure-sweep row at one total time.
     def at(d_, hours):
         return next(s for s in d_["sweep"] if s["total_h"] == hours)
 
@@ -982,6 +989,7 @@ def run_all(name="Bullet", members_file=None):
     t0 = time.time()
     print(f"{len(TRAININGS)} training sets, one process each; each run prints nothing here and saves its full output in {where}/full_output/", flush=True)
 
+    # Run one training set in its own process.
     def one(item):
         path, tag, label = item
         if path and not os.path.exists(os.path.join(config.REPO, path)):
@@ -1014,6 +1022,7 @@ def compare_trainings(name="Bullet", members_file=None):
     for tag in tags:
         with open(run_json(tag)) as f:
             runs[tag] = json.load(f)
+    # Requirement result of one case as text: all pass, or the numbers of those that failed.
     def req_of(c):
         return "all pass" if not c["requirements_failed"] else "FAILED: " + ", ".join(x.split(" ")[0] for x in c["requirements_failed"])
 
@@ -1100,6 +1109,7 @@ def list_targets():
     from sim_package import clusters
     rows, missing = [], []
 
+    # One row of the list: the values that change from cluster to cluster, worked out from the cluster's members.
     def row(name, members, source, published_z=None, published_sigma_v=None, note=""):
         z, sv = members.zbar, members.sigma_v
         line = LINE_REST_NM[LINE] * (1 + z)
@@ -1257,6 +1267,7 @@ def summary(show=False):
     print("      and cluster_full_assessment_by_redshift_<training set>.png (one figure per training set).   open outputs")
 
 
+# Read the command line and run the command asked for.
 def cli(argv, default="Bullet"):
     options = {}
     for flag in ("--train", "--members"):
