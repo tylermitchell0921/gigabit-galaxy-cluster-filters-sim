@@ -95,6 +95,8 @@ CLUSTER_TABLE = os.path.join(config.REPO, "usable_clusters.csv")     # the table
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 MEMBER_FILES = ["data/desi_mergers.npz", "data/desi_clusters_training.npz", "data/sdss_clusters_training.npz"]   # searched in this order
 MIN_MEMBERS = 20                           # a cluster needs at least this many galaxies with spectra to be tested on (run_pool_cluster.py's limit)
+PREFER_PUBLISHED_SIGMA_V = True             # True: a run uses a cluster's published velocity spread when usable_clusters.csv has one.
+                                           # False: it uses the spread measured from the members (a number in set_sigma_v_kms wins either way)
 # ===================== END OF USER INPUTS =====================
 BULLET_MEDIAN = 0.478e-10                  # median brightness() of the Bullet's 48 MUSE members, for comparison only (as in run_pool_cluster.py)
 BLUE_END_REST_NM = 360.0                   # blue end of the training spectra (rest frame)
@@ -197,7 +199,8 @@ def load_target(name="Bullet", members_file=None):
              + "; ".join(tried) + ".  See:  python3 -m Phase3_testing.cluster_full_assessment list")
 
 
-TABLE_COLUMNS = ["cluster", "spectra", "members", "z", "sigma_v_kms", "set_z", "set_sigma_v_kms", "published_z", "published_sigma_v_kms", "note"]
+TABLE_COLUMNS = ["cluster", "spectra", "members", "z", "sigma_v_kms", "published_z", "published_sigma_v_kms", "set_z", "set_sigma_v_kms",
+                 "sigma_v_used_kms", "sigma_v_from", "note"]
 
 
 def spectra_label(target):
@@ -214,33 +217,62 @@ def read_cluster_table():
     return pd.read_csv(CLUSTER_TABLE, dtype={"cluster": str, "spectra": str})
 
 
+def spread_to_use(set_value, published, measured):
+    """Which velocity spread a run uses, and where it comes from: the number typed into set_sigma_v_kms if there is one, else the
+    published one if there is one (and PREFER_PUBLISHED_SIGMA_V is True), else the one measured from the members."""
+    blank = lambda v: v is None or pd.isna(v) or str(v).strip() == ""
+    if not blank(set_value):
+        return float(set_value), "set by hand"
+    if PREFER_PUBLISHED_SIGMA_V and not blank(published):
+        return float(published), "published"
+    return (None if blank(measured) else float(measured)), "members"
+
+
 def update_cluster_table(targets):
-    """Add to usable_clusters.csv every cluster of the list that is not in it yet. Rows already there are left as they are,
-    so numbers typed into set_z and set_sigma_v_kms stay. Returns the number of rows added."""
+    """Add to usable_clusters.csv every cluster of the list that is not in it yet. In rows already there, the numbers typed into
+    set_z, set_sigma_v_kms and the published columns are kept; only sigma_v_used_kms and sigma_v_from (which say what a run will
+    use) are worked out again for every row. Returns the number of rows added."""
     new = pd.DataFrame({"cluster": targets["cluster"].astype(str), "spectra": targets["spectra"], "members": targets["members"],
-                        "z": targets["z (members)"], "sigma_v_kms": targets["sigma_v km/s (members)"], "set_z": "", "set_sigma_v_kms": "",
-                        "published_z": targets["published z"], "published_sigma_v_kms": targets["published sigma_v km/s"], "note": targets["note"]})[TABLE_COLUMNS]
+                        "z": targets["z (members)"], "sigma_v_kms": targets["sigma_v km/s (members)"],
+                        "published_z": targets["published z"], "published_sigma_v_kms": targets["published sigma_v km/s"],
+                        "set_z": "", "set_sigma_v_kms": "", "sigma_v_used_kms": "", "sigma_v_from": "", "note": targets["note"]})[TABLE_COLUMNS]
     old = read_cluster_table()
     if old is None:
-        new.to_csv(CLUSTER_TABLE, index=False)
-        return len(new)
-    have = set(zip(old["cluster"], old["spectra"]))
-    extra = new[[(c, s) not in have for c, s in zip(new["cluster"], new["spectra"])]]
-    if len(extra):
-        pd.concat([old, extra], ignore_index=True).to_csv(CLUSTER_TABLE, index=False)
-    return len(extra)
+        table, added = new, len(new)
+    else:
+        for column in TABLE_COLUMNS:
+            if column not in old:
+                old[column] = ""
+        have = set(zip(old["cluster"], old["spectra"]))
+        extra = new[[(c, s) not in have for c, s in zip(new["cluster"], new["spectra"])]]
+        table, added = pd.concat([old, extra], ignore_index=True), len(extra)
+    used = [spread_to_use(s, p, m) for s, p, m in zip(table["set_sigma_v_kms"], table["published_sigma_v_kms"], table["sigma_v_kms"])]
+    table["sigma_v_used_kms"] = [("" if value is None else int(round(value))) for value, _ in used]
+    table["sigma_v_from"] = [source for _, source in used]
+    table[TABLE_COLUMNS].to_csv(CLUSTER_TABLE, index=False)
+    return added
 
 
 def set_values(target):
-    """(set_z, set_sigma_v_kms) typed into usable_clusters.csv for this cluster; None where the cell is blank or the cluster is not listed."""
+    """(redshift, velocity spread, note) for this cluster from usable_clusters.csv. A value of None means: use the one measured from
+    the members. The spread is the number in set_sigma_v_kms if there is one, else the published one if there is one (and
+    PREFER_PUBLISHED_SIGMA_V is True), else None. The redshift is the number in set_z if there is one, else None."""
+    members = target["members"]
+    from_members = f"redshift {members.zbar:.4f} and sigma_v {members.sigma_v:.0f} km/s from the members"
     table = read_cluster_table()
     if table is None:
-        return None, None, "usable_clusters.csv not made yet (the list command makes it)"
+        return None, None, f"usable_clusters.csv not made yet (the list command makes it); {from_members}"
     row = table[(table["cluster"].str.lower() == str(target["name"]).lower()) & (table["spectra"] == spectra_label(target))]
     if not len(row):
-        return None, None, "not in usable_clusters.csv yet (the list command adds it)"
-    value = lambda v: None if pd.isna(v) or str(v).strip() == "" else float(v)
-    return value(row["set_z"].iloc[0]), value(row["set_sigma_v_kms"].iloc[0]), "listed in usable_clusters.csv"
+        return None, None, f"not in usable_clusters.csv yet (the list command adds it); {from_members}"
+    value = lambda column: None if column not in row or pd.isna(row[column].iloc[0]) or str(row[column].iloc[0]).strip() == "" else float(row[column].iloc[0])
+    set_z = value("set_z")
+    sigma_v, source = spread_to_use(value("set_sigma_v_kms"), value("published_sigma_v_kms"), None)
+    note = ("usable_clusters.csv: "
+            + (f"redshift {members.zbar:.4f} from the members" if set_z is None else f"redshift {set_z:.4f} set by hand (members give {members.zbar:.4f})")
+            + (f"; sigma_v {members.sigma_v:.0f} km/s from the members" if sigma_v is None
+               else f"; sigma_v {sigma_v:.0f} km/s, {source} (members give {members.sigma_v:.0f})"))
+    return set_z, sigma_v, note
 
 
 def without_own(path, target):
@@ -407,7 +439,7 @@ def main(name="Bullet", train=None, show=True, members_file=None):
     tag, train_label = training_tag(train)
     cluster, info = target_cluster["members"], target_cluster["info"]
     zbar, sigma_z, sigma_v = cluster.zbar, cluster.sigma_z, cluster.sigma_v
-    set_z, set_sigma_v, table_note = set_values(target_cluster)                # numbers typed into usable_clusters.csv replace the members' values
+    set_z, set_sigma_v, table_note = set_values(target_cluster)                # set by hand, else published, else the members' values
     if set_z is not None or set_sigma_v is not None:
         zbar = cluster.zbar if set_z is None else set_z
         sigma_v = cluster.sigma_v if set_sigma_v is None else set_sigma_v
@@ -416,9 +448,7 @@ def main(name="Bullet", train=None, show=True, members_file=None):
     bands = [(lo * (1 + zbar), hi * (1 + zbar)) for lo, hi in xf.BREAK_BANDS_REST_NM]
     say("0. Inputs")
     say(f"   cluster     : {cluster.name}, {cluster.n} member galaxies with spectra; mean z {zbar:.4f}, sigma_v {sigma_v:.0f} km/s")
-    say(f"   table       : {table_note}"
-        + ("" if set_z is None else f"; redshift set to {set_z:.4f} there (members give {cluster.zbar:.4f})")
-        + ("" if set_sigma_v is None else f"; sigma_v set to {set_sigma_v:.0f} km/s there (members give {cluster.sigma_v:.0f})"))
+    say(f"   table       : {table_note}")
     say(f"   spectra     : {target_cluster['source']}; median brightness {np.median(brightness(cluster)) / BULLET_MEDIAN:.1f} x the Bullet members'")
     say(f"   feature     : {LINE}, rest {LINE_REST_NM[LINE]:.2f} nm, observed at {LINE_REST_NM[LINE] * (1 + zbar):.2f} nm")
     say(f"   telescope   : {config.APERTURE_M} m, {config.PIXEL_SCALE_ARCSEC} arcsec per pixel, read noise {config.READ_NOISE_E} e-, dark current {config.DARK_CURRENT_E_S} e-/pixel/s, "

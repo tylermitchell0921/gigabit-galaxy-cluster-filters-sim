@@ -25,9 +25,12 @@ One row per cluster that can be run. The `list` command adds new clusters and ne
 | cluster | the name to put in CLUSTER. A number is a redMaPPer ID, not an Abell number |
 | spectra | where the member spectra come from: MUSE, or a survey and its file |
 | members | number of member galaxies with spectra |
-| z, sigma_v_kms | mean redshift and velocity dispersion measured from those members. These are what a run uses |
-| set_z, set_sigma_v_kms | **user input.** blank = use the members' values. Type a number to make the run use it instead for this cluster |
-| published_z, published_sigma_v_kms | catalogue values, for comparison only |
+| z, sigma_v_kms | mean redshift and velocity dispersion measured from those members |
+| published_z, published_sigma_v_kms | published values, where there is one. **user input:** a published dispersion can be typed in for any cluster |
+| set_z, set_sigma_v_kms | **user input.** blank by default. Type a number to make the run use it for this cluster |
+| sigma_v_used_kms, sigma_v_from | the velocity dispersion a run will use and where it comes from. Worked out by `list`; not for editing |
+
+Which velocity dispersion a run uses: set_sigma_v_kms if filled, else published_sigma_v_kms if filled (when PREFER_PUBLISHED_SIGMA_V is True), else the one measured from the members. The redshift is the one measured from the members unless set_z is filled. After editing the table, run `list` to bring the two last columns up to date.
 
 To add a MUSE cluster: add a row to data/clusters.csv, run `python3 data_scripts/export_muse_cluster.py <name>`, then `list`.
 
@@ -145,6 +148,7 @@ The full assessment imports these, so they apply to every cluster.
 | N_NARROW (cluster_full_assessment.py) | [4, 6, 8] | list | narrow filters tried together with the two break filters |
 | MEMBER_FILES (cluster_full_assessment.py) | mergers, DESI clusters, SDSS clusters | list | files searched for a cluster's galaxies, in this order |
 | MIN_MEMBERS (cluster_full_assessment.py) | 20 | number | fewest member galaxies a cluster needs |
+| PREFER_PUBLISHED_SIGMA_V (cluster_full_assessment.py) | True | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
 | TIMES_H (exposure_sweep.py) | 12 to 1,000,000 | list | total exposure times of the sweep |
 | N_DRAWS (exposure_sweep.py) | 60 | number | noise draws per exposure time in the sweep (the full assessment uses it too) |
 | HALF (exposure_sweep.py) | 0.5 | number | a galaxy is "measured" if correct in at least this share of observations |
@@ -230,6 +234,7 @@ Random seeds (TRAIN_SEED 11, FINAL_SEED 999) are arbitrary by nature; they are f
 | Filter shape | FILTER_SHAPE, filters.py | "3cavity" / "gaussian" / "tophat" |
 | Progress plots in run_bullet.py | PLOT_AT_SETS, run_bullet.py | a list / () |
 | Set a cluster's redshift or dispersion by hand | set_z, set_sigma_v_kms, usable_clusters.csv | a number / blank |
+| Published or measured velocity dispersion | PREFER_PUBLISHED_SIGMA_V, cluster_full_assessment.py | True / False |
 
 The full assessment always runs both cases (without and with the two break filters) and always runs the exposure sweep.
 There is no switch to run one case only or to skip the sweep.

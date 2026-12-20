@@ -22,9 +22,12 @@ Client: Prof. Barth Netterfield (GigaBIT).
 **usable_clusters.csv**: table of the clusters that can be run, one row each
 
 - where the spectra come from, number of members
-- redshift and velocity dispersion measured from the members
-- set_z, set_sigma_v_kms: blank. type a number to make a run use it instead of the members' value
-- published values, for comparison
+- redshift and velocity dispersion measured from the members (z, sigma_v_kms)
+- published redshift and velocity dispersion, where there is one (published_z, published_sigma_v_kms)
+- set_z, set_sigma_v_kms: blank. type a number to make a run use it
+- sigma_v_used_kms, sigma_v_from: the velocity dispersion a run will use, and where it comes from
+
+which velocity dispersion a run uses: the number in set_sigma_v_kms if there is one, else the published one if there is one (when PREFER_PUBLISHED_SIGMA_V in cluster_full_assessment.py is True), else the one measured from the members. the redshift is the one measured from the members unless set_z is filled.
 
 the list command adds new clusters to it and leaves existing rows alone.
 
@@ -292,7 +295,7 @@ which features, how many filters, exposure time, seeds: top of Phase2_full_model
 
 accuracy and reliability rules: top of sim_package/pipeline.py
 
-the cluster: CLUSTER in run_simulation.py. its redshift or velocity dispersion by hand: set_z, set_sigma_v_kms in usable_clusters.csv. a new MUSE cluster: a row in data/clusters.csv
+the cluster: CLUSTER in run_simulation.py. its redshift or velocity dispersion by hand: set_z, set_sigma_v_kms in usable_clusters.csv. published or measured dispersion: PREFER_PUBLISHED_SIGMA_V in Phase3_testing/cluster_full_assessment.py. a new MUSE cluster: a row in data/clusters.csv
 
 the training set: --train, or TRAINING_FILE at the top of sim_package/spectra.py
 
