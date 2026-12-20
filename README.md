@@ -226,6 +226,28 @@ To add a cluster: add a row to data/clusters.csv, then
 
     python3 data_scripts/export_muse_cluster.py <name>
 
+## The training sets
+
+A filter set is designed on training galaxies and then tested on the real members of the target cluster. There are three training sets:
+
+- **sdss_field** (the primary set): 1,122 SDSS field galaxies at the Bullet's redshift, z 0.295 to 0.297. data/sdss_training.npz
+- **sdss_clusters**: 562 SDSS galaxies in 123 rich clusters, z 0.08 to 0.48. data/sdss_clusters_training.npz
+- **desi_clusters**: 746 DESI galaxies in 96 rich clusters, z 0.08 to 0.48. data/desi_clusters_training.npz
+
+The two cluster sets are pools of individual galaxies, not averaged clusters. They come from a random sample of 150 redMaPPer clusters with a richness of 40 or more: every galaxy with a survey spectrum within 1.5 Mpc of the cluster centre and 3,000 km/s of its redshift, at most 30 from one cluster. All three sets hold the surveys' best-fit model spectra, which have no instrument noise; the simulation adds GigaBIT's noise.
+
+How a training set is used for a target cluster:
+
+- every spectrum is stored in the rest frame, so the redshift a galaxy was observed at is not used
+- the target's own galaxies are taken out of the set
+- the set is cut down to the target's share of emission-line galaxies
+- mock clusters of the target's size are drawn from it at random (4 as delivered). each galaxy is rescaled to the brightness of one of the target's members and given a redshift from the target's Gaussian (its mean redshift and velocity dispersion)
+- the template used by the fit is the median of the set's spectra around the feature. this is the only average
+
+The target's redshift sets the redshifts given to the training galaxies, where the filters sit, the noise at those wavelengths and the range of redshifts the fit searches. It is not used to choose which galaxies are in a training set.
+
+Which set to use: sdss_field is the primary set, and the delivered filter set is designed on it. For the Bullet it is the best matched: it is sampled at the Bullet's redshift and is the largest. The two cluster sets are better matched in environment but were observed over a wide range of redshift, which is not representative of one cluster. They are used as a check: `TRAINING = "all"` runs the three side by side. For the Bullet with the break filters the three designs measure 7.3, 7.5 and 7.6 of the 48 members and all pass the requirements.
+
 ## What a full assessment does, in order
 
 0. Inputs: the cluster's member galaxies and spectra. mean redshift and velocity spread come from the members.
@@ -240,6 +262,8 @@ Then for each of the two cases (without break, with break):
 6. Final result: each filter with its exposure and signal-to-noise, the galaxy counts, every galaxy's actual and detected redshift.
 7. With against without: one table of what changed, galaxy by galaxy too.
 8. Training bins: the training galaxies in bins of line flux, through the chosen sets.
+
+The final filter set is the one with the two break filters. The narrow filters alone are reported beside it for comparison.
 
 ## What it outputs
 
@@ -348,6 +372,12 @@ test_match_emma_noise.py switches the measurement aperture to the star setting o
 - All of a galaxy's light is taken to fall inside the measurement aperture.
 
 - The final choice among the tested sets uses the real members' result.
+
+- The cluster training sets were observed at redshifts from 0.08 to 0.48 and are not matched to the target's redshift. Changes in galaxies with redshift, and the part of a galaxy that the survey fibre covers, are therefore not matched.
+
+- The sdss_field training set is sampled at the Bullet's redshift and is used for every cluster, so for other clusters it is not sampled at their redshift.
+
+- No training set is matched to the target on galaxy type, colour or mass beyond the share of emission-line galaxies. Model spectra are smoother than real ones and may miss real features.
 
 - The NII feature's window (656.0-660.0 nm) contains Halpha (656.46 nm), so NII is not independent of Halpha.
 
