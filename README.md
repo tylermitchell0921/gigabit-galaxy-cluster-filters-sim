@@ -128,7 +128,7 @@ Phase 3 complete when validate.py determines pass or fail of requirements or if 
 
 ## Folders that are not in the repository
 
-These are sent separately. Put them in the top folder of the repo, next to sim_package/.
+The first four are in one zip file (86.5 MB): [gigabit-data-folders.zip](https://utoronto-my.sharepoint.com/:u:/r/personal/t_mitchell_mail_utoronto_ca/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Ft%5Fmitchell%5Fmail%5Futoronto%5Fca%2FDocuments%2Fgigabit%2Ddata%2Dfolders%2Ezip&parent=%2Fpersonal%2Ft%5Fmitchell%5Fmail%5Futoronto%5Fca%2FDocuments&share=cQpL670kRmW9QbigvfQrfTGtEgUDHY5pd11auQeJCFE4Im6VkQ). Unzip it in the top folder of the repo, next to sim_package/. It holds only the files the code reads.
 
 **data/**: the cluster table (clusters.csv), the training sets and the merger members (.npz), and their lists.
 
