@@ -1,0 +1,10 @@
+# data and results are kept outside git (see README: Folders that are not in the repository)
+data/
+bullet_data/
+smacs2031_data/
+GigaBIT_package/
+outputs/
+__pycache__/
+.DS_Store
+.ipynb_checkpoints/
+*.zip

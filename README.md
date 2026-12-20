@@ -1,0 +1,243 @@
+# gigabit-galaxy-cluster-filters-sim
+
+Given a galaxy cluster, the simulation chooses a set of narrowband filters for GigaBIT and reports how many of the
+cluster's galaxies would get a correct radial velocity from images through those filters.
+All commands are run from the top folder of the repo.
+
+# sim_package: shared functions used by more than one phase
+
+config.py: settings file. holds all numbers and paths that the other files need, including
+    -GigaBIT's specs (aperture, pixel scale, wavelength range)
+    -camera and sky values (read noise, dark current, sky brightness, measurement aperture)
+    -cosmic ray rate and frame length
+
+throughput.py: how much light survives telescope itself. mirrors reflect less than 100% six times -> 7% is lost in optics. includes the camera's quantum efficiency. result is a fraction of throughput at each wavelength.
+
+filters.py: describes each filter. turns the filter edges from the optimizer into transmission curves (3-cavity shape, peak 0.80), and checks a set against the filter requirements. also holds
+    -rest wavelength of each spectral feature (LINE_REST_NM)
+    -narrowest filter allowed and most filters allowed
+
+spectra.py: spectral light coming from a galaxy. loads the cluster member spectra and the training spectra, sets brightnesses and redshifts, and builds the templates used by the fit.
+
+flux.py: combines galaxy light, telescope throughput, filter throughput. calculates total flux seen at each filter.
+
+noise.py: makes measurements realistic. random noise from
+    -the light itself
+    -the sky
+    -detector's dark current
+    -detector's read noise
+    -cosmic rays
+where Emma's Gia-E is used.
+
+fit.py: from the noisy filter measurements, calculates where the line was. tries every redshift on a grid and keeps the one whose template matches the filter counts best.
+
+lines.py: the spectral features the sim can use, and the continuum windows either side of each one.
+
+cost.py: grades filter set. how many cluster members it measures well (rms velocity error + a penalty for each galaxy missed or wrong).
+
+pipeline.py: one pass. observes every galaxy through one filter set, adds noise, fits the redshifts, scores. holds the acceptance rules
+    -detection at 3 sigma
+    -correct = within sigma_v / 3
+    -wrong velocities at most 10% of those reported
+
+optimizer.py: varies
+    -number of filters
+    -common filter width
+    -individual filter widths
+uses cost.py grade (brute force, then Nelder-Mead) until it finds best set. filters touch side by side.
+
+clusters.py: reads data/clusters.csv. redshift, velocity spread, member redshift window and data paths of each MUSE cluster.
+
+# Phase1_baseline: signal and noise, from Emma's code
+
+check_noise.py: checks signal and noise against independent calculations, and shows where the noise comes from.
+
+test_match_emma_noise.py: noise.py against Emma's Gia-E.
+
+Phase 1 complete when fit.py recovers the wavelength put in.
+
+# Phase2_full_model: real spectra, line selection, filter optimization
+
+run_bullet.py: chooses the filter set for the Bullet Cluster. holds the run settings the other scripts import
+    -spectral features tried, filter counts tried
+    -total exposure time
+    -number of training clusters, noise draws, random seeds
+
+extra_filters_test.py: functions and settings for the two filters either side of the 4000 A break.
+
+run_pool_cluster.py: designs and tests a set for clusters whose galaxies come from the DESI and SDSS cluster files or the merger file. also
+    -every spectral feature for every cluster (--lines all)
+    -share measured against the feature's flux (bins)
+    -comparison figure (compare)
+
+plot_filters.py: figure of the chosen set over the member spectra.
+
+test_optimizer_toy.py: optimizer.py on a problem with a known answer.
+
+Phase 2 complete when optimizer.py outputs optimized set of filters.
+
+# Phase3_testing: validation
+
+cluster_full_assessment.py: the whole simulation on one cluster, top to bottom, without and with the two break filters. designs the set, tests it, sweeps exposure time, measures velocity accuracy, checks requirements. works on any cluster in the list.
+
+bullet_cluster_full_assessment.py: the same, with the cluster fixed to the Bullet.
+
+validate.py: checks the results of run_bullet.py against requirements.
+
+exposure_sweep.py: how many Bullet galaxies the chosen set measures as total exposure time grows.
+
+Phase 3 complete when validate.py determines pass or fail of requirements or if rerun is required.
+
+# data_scripts: the scripts that download the spectra
+
+export_sdss.py: SDSS field galaxies at the Bullet's redshift -> data/sdss_training.npz (the default training set).
+
+export_sdss_clusters.py: SDSS galaxies inside rich clusters -> data/sdss_clusters_training.npz. uses export_binned_sample.py for the spectrum address.
+
+export_desi.py, export_desi_clusters.py: DESI field galaxies, and DESI galaxies inside rich clusters -> data/desi_training.npz, data/desi_clusters_training.npz.
+
+export_desi_mergers.py: DESI galaxies of named merging clusters -> data/desi_mergers.npz. used as targets, not for training.
+
+export_muse_cluster.py: MUSE spectra of another cluster in data/clusters.csv. uses bullet_spectra.py and get_muse_bullet.py (Kate), which made the Bullet dataset.
+
+# Folders that are not in the repository
+
+These are sent separately. Put them in the top folder of the repo, next to sim_package/.
+
+data/: the cluster table (clusters.csv), the training sets and the merger members (.npz), and their lists.
+
+bullet_data/: Bullet Cluster MUSE spectra.
+
+smacs2031_data/: SMACS J2031 MUSE spectra.
+
+GigaBIT_package/: camera response and mirror reflectivity, from Emma's GigaBIT package.
+
+outputs/: made by the scripts when they run.
+
+# How to use
+
+Packages needed: numpy, scipy, pandas, pyarrow, matplotlib, astropy. For data_scripts/: astroquery and requests.
+
+    python3 -m Phase3_testing.cluster_full_assessment list              # every cluster that can be run now, with its values
+    python3 -m Phase3_testing.cluster_full_assessment Bullet all        # the Bullet, three training sets, without and with break filters
+    python3 -m Phase3_testing.cluster_full_assessment <cluster> all     # any other cluster from the list
+    python3 -m Phase3_testing.cluster_full_assessment <cluster>         # one training set (the SDSS field galaxies)
+    python3 -m Phase3_testing.cluster_full_assessment <cluster> table   # the comparison again from the saved runs
+    python3 -m Phase3_testing.cluster_full_assessment summary           # one table of every cluster assessed so far
+
+    --no-show                  no plot windows
+    --train <file.npz>         pick the training set
+    --members <file.npz>       take the cluster's galaxies from this file
+
+Step by step for the Bullet instead:
+
+    python3 -m Phase2_full_model.run_bullet        # design and test a filter set
+    python3 -m Phase3_testing.validate             # check the chosen set against the requirements
+    python3 -m Phase2_full_model.plot_filters      # figure of the chosen set over the member spectra
+
+Every spectral feature, cluster by cluster:
+
+    python3 -m Phase2_full_model.run_pool_cluster list                 # the clusters in a file
+    python3 -m Phase2_full_model.run_pool_cluster batch --lines all    # every feature for every cluster
+    python3 -m Phase2_full_model.run_pool_cluster lines-summary        # cluster by feature grid
+    python3 -m Phase2_full_model.run_pool_cluster bins                 # share measured against the feature's flux
+    ... --members data/desi_mergers.npz                                # the named mergers
+
+To add a cluster: add a row to data/clusters.csv, then
+
+    python3 data_scripts/export_muse_cluster.py <name>
+
+# What a full assessment does, in order
+
+0. Inputs: the cluster's member galaxies and spectra. mean redshift and velocity spread come from the members.
+1. Design: training clusters are made from galaxies that are not the target's own, scaled to the members' brightness and placed at simulated redshifts. the optimizer scores filter sets on them. done once for the narrow filters alone, and once with the two break filters in place.
+2. Test: each design is tested on the real members with fresh noise, and on galaxies that are not in the cluster. the chosen set is the lowest-cost one that keeps wrong velocities within 10% and passes the filter requirements.
+Then for each of the two cases (without break, with break):
+3. Sweep: the chosen set at longer and longer exposure. how many galaxies are measured.
+4. Accuracy: how far the reported velocities are from the true ones.
+5. Requirements: the set against each requirement, pass or fail.
+6. Final result: each filter with its exposure and signal-to-noise, the galaxy counts, every galaxy's actual and detected redshift.
+7. With against without: one table of what changed, galaxy by galaxy too.
+
+# What it outputs
+
+Everything goes to outputs/<cluster>_cluster_full_assessment/. README.txt there lists the folders and the headline numbers.
+
+filter_set/<training set>/: layouts_tested.csv, and with_break/ and without_break/, each with
+    -chosen_set.png (the filters over the member spectra)
+    -filters.csv (every filter with exposure and signal-to-noise)
+    -values.txt
+    -requirements.csv
+
+plots/: training_comparison.png, and one folder per kind of plot
+    -redshifts/ (detected against actual redshift)
+    -sweeps/ (galaxies measured as exposure grows)
+    -velocity_errors/
+    -with_vs_without_break/
+
+galaxies/: every galaxy's actual and detected redshift, and each galaxy in both cases.
+
+tables/: what changed with the break filters, the exposure sweeps, the training sets side by side.
+
+full_output/: everything a run printed, and every number as JSON.
+
+In outputs/ itself, from `list` and `summary`:
+    -cluster_full_assessment_targets.csv (the clusters that can be run, with their values)
+    -cluster_full_assessment_what_changes.csv
+    -cluster_full_assessment_summary.csv and .txt (every cluster assessed)
+    -cluster_full_assessment_by_redshift.csv, .txt and .png (galaxies measured in 48 h, cluster by cluster in order of redshift)
+
+run_bullet.py saves outputs/chosen_filter_set.csv and outputs/bullet_run_trained_on_sdss.json. run_pool_cluster.py saves to outputs/clusters/.
+
+# What changes from cluster to cluster
+
+Printed by `list`. In short
+    -member galaxies and spectra: MUSE dataset for a cluster in data/clusters.csv, or the galaxies with that cluster name in a member file
+    -redshift and velocity spread: from the members
+    -where the narrow filters sit: Ca H+K (rest 395.22 nm) x (1 + z). LINE_REST_NM in filters.py
+    -minimum span of the narrow set: 4 x velocity spread
+    -accuracy limit: velocity spread / 3. VERR_FRAC in pipeline.py
+    -where the break filters sit: rest 385-395 and 400-410 nm x (1 + z). BREAK_BANDS_REST_NM in extra_filters_test.py
+    -brightness of the training galaxies: rescaled to the members'
+    -share of emission-line galaxies: from the members' Halpha, or emitter_fraction in data/clusters.csv
+
+Same for every cluster: 48 h in total shared equally between the filters, the filter counts tried, the feature (Ca H+K), telescope and sky, the acceptance rules, the training files, the random seeds.
+
+# Changing the inputs
+
+telescope, camera, sky, aperture, cosmic rays: sim_package/config.py
+
+spectral features and their rest wavelengths: sim_package/filters.py (LINE_REST_NM), sim_package/lines.py (continuum windows)
+
+filter shape, peak transmission, narrowest width: sim_package/filters.py
+
+which features, how many filters, exposure time, seeds: top of Phase2_full_model/run_bullet.py
+
+accuracy and reliability rules: top of sim_package/pipeline.py
+
+the cluster: data/clusters.csv
+
+the training set: --train, or TRAINING_FILE at the top of sim_package/spectra.py
+
+# How results are checked
+
+every requirement, without and with the break filters, for any cluster: python3 -m Phase3_testing.cluster_full_assessment <cluster> all
+
+requirements, for the set chosen by run_bullet.py: python3 -m Phase3_testing.validate
+
+signal and noise against independent calculations: python3 -m Phase1_baseline.check_noise
+
+noise formula against Emma's Gia-E: python3 -m Phase1_baseline.test_match_emma_noise
+
+optimizer on a problem with a known answer: python3 -m Phase2_full_model.test_optimizer_toy
+
+# Known limits
+
+- Read noise is counted once per filter exposure; the extra read noise of taking many short frames is not modelled.
+  Cosmic rays are the exception: their loss is worked out per 6-minute frame (COSMIC_RAY_FRAME_S in config.py).
+- The sky is a flat 25 mag/arcsec^2 with no airglow lines.
+- All of a galaxy's light is taken to fall inside the measurement aperture.
+- The final choice among the tested sets uses the real members' result.
+- The NII feature's window (656.0-660.0 nm) contains Halpha (656.46 nm), so NII is not independent of Halpha.
+- MUSE spectra hold less than a galaxy's total light, so member brightnesses are likely underestimated.
+- The MUSE downloads come from the atlas's own server; if it does not answer, only the clusters already downloaded (Bullet, SMACS2031) can be run from MUSE data.
