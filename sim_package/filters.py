@@ -5,7 +5,7 @@ import numpy as np
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 FILTER_PEAK = 0.80            # peak transmission (Materion meeting: 80-85% for narrow filters). Datasheet 2 nm part: 0.97
 FILTER_SHAPE = "3cavity"      # Materion MJO 009 PE, Fig. 3 (BP 532, 2 nm): flat top, steep sides, fits 1/(1+|2x|^6).
-                              # "gaussian" = what Materion said in the meeting; "tophat" = Kate's second_pass shape
+                              # "gaussian" = what Materion said in the meeting; "tophat" = flat between the edges, zero outside
 MIN_WIDTH_NM = 0.5            # narrowest realistic filter (Materion meeting). Req 2.3 as submitted says 0.15 nm
 MAX_FILTERS = 10              # F2 (Netterfield)
 RANGE_NM = (300.0, 1000.0)    # F4 / Req 3.1
@@ -13,7 +13,7 @@ GRID_STEP_NM = 0.025          # wavelength step of the local grid
 GRID_PAD_WIDTHS = 2.5         # the local grid extends this many filter widths past the outer edges
 C_KMS = 299792.458
 
-# Rest wavelengths in vacuum [nm] (Kate's MUSE spectra are in vacuum). Ca H+K = midpoint of K 393.48 and H 396.96.
+# Rest wavelengths in vacuum [nm] (the MUSE spectra are in vacuum). Ca H+K = midpoint of K 393.48 and H 396.96.
 LINE_REST_NM = {"Halpha": 656.46, "Ca H+K": 395.22, "G band": 430.56, "Mg b": 517.60, "Na D": 589.46, "Hbeta": 486.27}
 # Rest width of each feature [nm] = W in Req 2.3. The continuum windows either side are not from a published source; move to lines.py later.
 LINE_WIDTH_REST_NM = {"Halpha": 6.00, "Ca H+K": 6.00, "G band": 3.63, "Mg b": 3.00, "Na D": 4.65, "Hbeta": 2.87}

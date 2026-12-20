@@ -6,7 +6,7 @@ Why: the optimizer should design filters from spectra that are NOT the target cl
 galaxy from the query, passive and star-forming alike. The mix used for a given cluster (its fraction of Halpha
 emitters) is chosen later, in sim_package (spectra.mix_population), so the same file serves any cluster.
 
-Download and query code follow Kate's get_spectrum and get_galaxies (second_pass.py / second_pass_while.py);
+Download and query code follow the first version of the download scripts;
 the same URLs are used, so spectra already downloaded are read from the astropy cache.
 """
 import os

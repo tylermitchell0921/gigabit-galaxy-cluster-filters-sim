@@ -1,5 +1,5 @@
 """spectra.py - load the cluster member spectra and build the templates used by the fit.
-Reads Kate's saved Bullet dataset directly (pandas + pyarrow; no ppxf needed).
+Reads the saved Bullet dataset directly (pandas + pyarrow; no ppxf needed).
 """
 import os
 from dataclasses import dataclass
@@ -56,7 +56,7 @@ class Cluster:
 
 
 def load_bullet(path=BULLET_DIR, z_col="z_fit"):
-    """Kate's Bullet MUSE dataset -> Cluster. Keeps the fit_ok galaxies; uses the fitted model spectrum (flux_model)."""
+    """The Bullet MUSE dataset -> Cluster. Keeps the fit_ok galaxies; uses the fitted model spectrum (flux_model)."""
     objects = pd.read_parquet(os.path.join(path, "objects.parquet"))
     spectra = pd.read_parquet(os.path.join(path, "spectra.parquet"))
     objects = objects[objects["fit_ok"]].reset_index(drop=True)
@@ -107,8 +107,8 @@ def scaled_to(cluster, target_brightness):
 
 
 def gaussian_redshifts(n, zbar, sigma_z, rng):
-    """n redshifts that follow N(zbar, sigma_z) exactly: evenly spaced Gaussian quantiles (Michael's
-    distribute_spectra_gaussian_z in second_pass_while.py), handed out in random order."""
+    """n redshifts that follow N(zbar, sigma_z) exactly: evenly spaced Gaussian quantiles, handed out
+    in random order."""
     from scipy.special import ndtri
     scores = ndtri((np.arange(n) + 0.5) / n)
     scores = (scores - scores.mean()) / scores.std(ddof=1)

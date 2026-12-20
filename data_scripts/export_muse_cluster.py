@@ -7,7 +7,7 @@ sim_package.clusters.load_members.
 
 The cluster's folder on the site and its member redshift window come from data/clusters.csv (window: Richard et al. 2021,
 Table 4), so a new cluster needs a row in that table and nothing else.
-Uses Kate's bullet_spectra.py unchanged: it only points her URLs at the other cluster's folder on the same site
+Uses bullet_spectra.py unchanged: it only points its URLs at the other cluster's folder on the same site
 (same file layout: <NAME>_v1.0.fits, <NAME>_v1.0_lines.fits, spectra/spec_<ID>_weight_skysub.fits) and selects
 members by redshift instead of the Bullet's hand-picked P IDs.
 Needs the same packages as building the Bullet dataset (ppxf, requests, astropy, pyarrow).
@@ -39,10 +39,10 @@ def main(name):
     stem = info.catalogue_stem
     z_range = (info.z_member_min, info.z_member_max)
     if os.path.exists(os.path.join(info.dataset_dir, "objects.parquet")) and "--overwrite" not in sys.argv:
-        sys.exit(f"{info.name} already has a dataset at {info.dataset_dir}; nothing done. (The Bullet's is Kate's hand-picked one.)\n"
+        sys.exit(f"{info.name} already has a dataset at {info.dataset_dir}; nothing done. (The Bullet's is the hand-picked one.)\n"
                  f"To rebuild it from the member window anyway, add --overwrite.")
     import requests
-    import bullet_spectra as bs                                              # Kate's module
+    import bullet_spectra as bs                                              # the Bullet dataset module
     base = f"{ATLAS}{info.atlas_folder}_final_catalog/"
     catalogue = base + f"{stem}_{info.catalogue_version}.fits"
     if requests.head(catalogue, timeout=60, allow_redirects=True).status_code != 200:
@@ -52,7 +52,7 @@ def main(name):
         for folder in atlas_folders():
             print("   ", folder)
         sys.exit(1)
-    bs.BASE_URL = base                                                       # redirect Kate's module to this cluster
+    bs.BASE_URL = base                                                       # redirect that module to this cluster
     bs.CATALOG_URL = catalogue
     bs.LINE_CATALOG_URL = base + f"{stem}_{info.catalogue_version}_lines.fits"
     bs.SPECTRA_URL = base + "spectra/"
@@ -62,7 +62,7 @@ def main(name):
           f"(Richard et al. 2021 count {info.n_members_muse} members in this window)")
     print(f"  catalogue {catalogue}")
     t0 = time.time()
-    # Download every spectrum here first. The parallel fits below run in fresh processes that re-import Kate's module,
+    # Download every spectrum here first. The parallel fits below run in fresh processes that re-import that module,
     # which would point them back at the Bullet URLs; with the files already cached they never download anything.
     targets = bs.select_by_redshift(bs.fetch_catalog(cache), *z_range)
     print(f"  {len(targets)} catalogue objects in the window; downloading their spectra")

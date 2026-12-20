@@ -1,10 +1,10 @@
 """cost.py - grade one filter set from the results of a pass. Lower is better.
-Same form as Kate's objective() in second_pass: rms + 1000 * miss [km/s], with wrong velocities also counted as misses.
+Form: rms + 1000 * miss [km/s], with wrong velocities also counted as misses.
 """
 import numpy as np
 
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
-MISS_PENALTY_KMS = 1000.0     # Kate's objective(): each lost galaxy costs 1000 / N km/s
+MISS_PENALTY_KMS = 1000.0     # each lost galaxy costs 1000 / N km/s
 # ===================== END OF USER INPUTS =====================
 
 

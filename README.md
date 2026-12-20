@@ -4,6 +4,17 @@ Given a galaxy cluster, the simulation chooses a set of narrowband filters for G
 cluster's galaxies would get a correct radial velocity from images through those filters.
 All commands are run from the top folder of the repo.
 
+## Contributors
+
+ESC471 Engineering Science Capstone, University of Toronto, Fall 2026.
+
+- Michael Atkinson
+- Kate Dong
+- Taketsugu Kawashima
+- Tyler Mitchell
+
+Client: Prof. Barth Netterfield (GigaBIT).
+
 ## Top folder: where a user starts
 
 **run_simulation.py**: the one file to edit and run. inputs at the top (cluster, what to run, training set, plots on or off), and a function run() that looks the cluster up in usable_clusters.csv and runs the full assessment on it.
@@ -124,7 +135,7 @@ Phase 3 complete when validate.py determines pass or fail of requirements or if 
 
 **export_desi_mergers.py**: DESI galaxies of named merging clusters -> data/desi_mergers.npz. used as targets, not for training.
 
-**export_muse_cluster.py**: MUSE spectra of another cluster in data/clusters.csv. uses bullet_spectra.py and get_muse_bullet.py (Kate), which made the Bullet dataset.
+**export_muse_cluster.py**: MUSE spectra of another cluster in data/clusters.csv. uses bullet_spectra.py and get_muse_bullet.py, which made the Bullet dataset.
 
 ## Folders that are not in the repository
 

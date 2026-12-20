@@ -381,7 +381,7 @@ def run_lines(names, path=POOL, min_members=MIN_MEMBERS, lines=None, jobs=None, 
 
 
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
-FLUX_BIN_EDGES = [0, 20, 50, 100, 200, 300]     # |line flux| in 1e-17 erg/s/cm^2: the bin edges of data/cahk_flux_bins.csv (Kate's)
+FLUX_BIN_EDGES = [0, 20, 50, 100, 200, 300]     # |line flux| in 1e-17 erg/s/cm^2: the bin edges of data/cahk_flux_bins.csv
 # ===================== END OF USER INPUTS =====================
 
 

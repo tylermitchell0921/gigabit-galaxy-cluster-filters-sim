@@ -2,7 +2,7 @@
 Method: try every redshift on a grid. At each one, the expected counts are
     model = a * continuum_counts(z) - d * feature_counts(z)
 with a = brightness and d = feature depth. a and d are solved exactly (weighted least squares); the redshift with the
-lowest chi-squared wins. Extends the idea of Kate's fit_z_template (second_pass) to noisy data and a generic template.
+lowest chi-squared wins. Extends the first template fit to noisy data and a generic template.
 """
 import numpy as np
 from sim_package.filters import C_KMS

@@ -1,10 +1,10 @@
-"""export_binned_sample.py - save the spectra of the galaxies in one of Kate's binned samples.
+"""export_binned_sample.py - save the spectra of the galaxies in one of the binned samples.
 Run from the repo root:
     python3 data_scripts/export_binned_sample.py            Halpha sample: halpha_strength_sample.csv -> data/sdss_halpha_sample.npz
     python3 data_scripts/export_binned_sample.py cahk       Ca H+K sample: cahk_binned_galaxies.csv  -> data/sdss_cahk_sample.npz
 Output: same layout as data/sdss_training.npz, plus each galaxy's strength bin and the line's flux, error and EW from the CSV.
 
-Each CSV lists SDSS galaxies (z 0.295-0.297) with Kate's strength bin in its "strength" column. 96 of them are
+Each CSV lists SDSS galaxies (z 0.295-0.297) with its strength bin in its "strength" column. 96 of them are
 BOSS spectra (run2d v5_13_2), which live in a different folder on the SDSS server from the original-survey spectra
 (run2d 26); export_sdss.py only handles the original survey, so this script builds the URL for both.
 """
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from export_sdss import to_rest_grid, REST_GRID_NM          # same rest-frame grid as the training file
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SAMPLES = {                                                  # name -> (Kate's CSV, output file, column prefix of the line measurements)
+SAMPLES = {                                                  # name -> (CSV, output file, column prefix of the line measurements)
     "halpha": ("halpha_strength_sample.csv", "sdss_halpha_sample.npz", "ha"),
     "cahk":   ("cahk_binned_galaxies.csv",   "sdss_cahk_sample.npz",   "cahk"),
 }
