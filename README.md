@@ -36,7 +36,7 @@ the list command adds new clusters to it and leaves existing rows alone.
 
 - GigaBIT's specs (aperture, pixel scale, wavelength range)
 - camera and sky values (read noise, dark current, sky brightness, measurement aperture)
-- cosmic ray rate and frame length
+- cosmic ray rate (0 turns cosmic rays off)
 
 **throughput.py**: how much light survives telescope itself. mirrors reflect less than 100% six times -> 7% is lost in optics. includes the camera's quantum efficiency. result is a fraction of throughput at each wavelength.
 
@@ -55,7 +55,7 @@ the list command adds new clusters to it and leaves existing rows alone.
 - the sky
 - detector's dark current
 - detector's read noise
-- cosmic rays
+- cosmic rays (included, but negligible, so they can be turned off)
 
 where Emma's Gia-E is used.
 
@@ -323,7 +323,6 @@ test_match_emma_noise.py switches the measurement aperture to the star setting o
 ## Known limits
 
 - Read noise is counted once per filter exposure; the extra read noise of taking many short frames is not modelled.
-  Cosmic rays are the exception: their loss is worked out per 6-minute frame (COSMIC_RAY_FRAME_S in config.py).
 - The sky is a flat 25 mag/arcsec^2 with no airglow lines.
 
 - All of a galaxy's light is taken to fall inside the measurement aperture.
