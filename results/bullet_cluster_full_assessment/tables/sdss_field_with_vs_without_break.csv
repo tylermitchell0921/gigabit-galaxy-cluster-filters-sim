@@ -1,0 +1,22 @@
+quantity,without_break,with_break,change
+layout,8 narrow filters alone,the same 8 narrow + 2 break filters,
+filters,8 narrow,8 narrow + 2 break,+2
+hours per filter,6.0,4.8,-1.2
+narrow filters from-to [nm],504.32-520.91,504.32-520.91,same set
+median S/N per narrow filter,1.43,1.27,-0.16
+given a velocity per observation,9.0,7.8,-1.2
+measured correctly per observation (of 48),8.3,7.3,-1.0
+"wrong, % of those given a velocity (limit 10)",8.2,7.2,-1.0
+"non-members given a velocity, %",1.70,0.12,-1.58
+rms error of the correct ones [km/s],140,134,-6
+"reported velocities within 406 km/s, %",91.8,92.8,+1.0
+68% of reported velocities within [km/s],158,150,-8
+95% of reported velocities within [km/s],609,538,-71
+"wrong at 12 h in total, %",21.2,18.7,-2.5
+"wrong at 24 h in total, %",11.7,9.2,-2.4
+"galaxies measured in half of observations, 48 h",8,8,no change
+"galaxies measured in half of observations, 192 h",15,12,-3
+"galaxies measured in half of observations, 960 h",25,24,-1
+"galaxies measured in half of observations, 10,000 h",45,40,-5
+most galaxies ever reached (of 48),48,45,-3
+requirements with a limit,all pass,all pass,

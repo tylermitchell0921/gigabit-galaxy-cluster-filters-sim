@@ -1,0 +1,737 @@
+{
+ "cluster": "Bullet (MUSE)",
+ "target": "Bullet",
+ "members_file": null,
+ "source": "MUSE spectra (bullet_data/bullet_dataset)",
+ "zbar": 0.29704582957091036,
+ "sigma_v": 1216.9929989370225,
+ "tol_kms": 405.6643329790075,
+ "median_brightness_vs_bullet": 0.9991924155990904,
+ "emitter_fraction": 0.0,
+ "training_spectra": 562,
+ "own_galaxies_left_out": 0,
+ "non_member_z_range": [
+  0.02,
+  0.35
+ ],
+ "t_total_h": 48.0,
+ "training": "sdss_clusters",
+ "training_label": "SDSS galaxies in clusters (data/sdss_clusters_training.npz)",
+ "line": "Ca H+K",
+ "chosen": "6 narrow + 2 break, designed together",
+ "n_members": 48,
+ "all_members": {
+  "z": 0.29704582957091036,
+  "sigma_v": 1216.9929989370225
+ },
+ "tested": [
+  {
+   "set": "8 narrow filters alone",
+   "n_filters": 8,
+   "hours_each": 6.0,
+   "correct": 8.241666666666667,
+   "wrong": 1.0083333333333333,
+   "wrong_fraction": 0.109009009009009,
+   "rms_kms": 143.61698242942478,
+   "cost": 971.9155935405358,
+   "non_members_given_velocity_pct": 2.6833333333333336,
+   "threshold": 1.5,
+   "narrow_edges_nm": [
+    505.04289813768287,
+    506.99423442298365,
+    508.9676736855975,
+    510.7650188461398,
+    512.6184527630153,
+    514.4718866798906,
+    516.269231840433,
+    518.2426711030467,
+    520.1940073883477
+   ],
+   "checks": {
+    "2.1": true,
+    "2.2": true,
+    "2.3": true,
+    "2.4": true,
+    "3.1": true
+   }
+  },
+  {
+   "set": "the same 8 narrow + 2 break filters",
+   "n_filters": 10,
+   "hours_each": 4.8,
+   "correct": 7.9,
+   "wrong": 0.9916666666666667,
+   "wrong_fraction": 0.11152764761012184,
+   "rms_kms": 142.76481738611722,
+   "cost": 978.1814840527838,
+   "non_members_given_velocity_pct": 0.46666666666666673,
+   "threshold": 1.5,
+   "narrow_edges_nm": [
+    505.04289813768287,
+    506.99423442298365,
+    508.9676736855975,
+    510.7650188461398,
+    512.6184527630153,
+    514.4718866798906,
+    516.269231840433,
+    518.2426711030467,
+    520.1940073883477
+   ],
+   "checks": {
+    "2.1": true,
+    "2.2": true,
+    "2.3": true,
+    "2.4": true,
+    "3.1": true
+   }
+  },
+  {
+   "set": "4 narrow + 2 break, designed together",
+   "n_filters": 6,
+   "hours_each": 8.0,
+   "correct": 6.175,
+   "wrong": 0.5,
+   "wrong_fraction": 0.0749063670411985,
+   "rms_kms": 136.44031452054813,
+   "cost": 1007.7944811872148,
+   "non_members_given_velocity_pct": 0.08333333333333334,
+   "threshold": 2.25,
+   "narrow_edges_nm": [
+    507.09246181631016,
+    509.82736799135233,
+    512.6184527630153,
+    515.4095375346782,
+    518.1444437097202
+   ],
+   "checks": {
+    "2.1": true,
+    "2.2": true,
+    "2.3": true,
+    "2.4": true,
+    "3.1": true
+   }
+  },
+  {
+   "set": "6 narrow + 2 break, designed together",
+   "n_filters": 8,
+   "hours_each": 6.0,
+   "correct": 7.458333333333333,
+   "wrong": 0.625,
+   "wrong_fraction": 0.07731958762886598,
+   "rms_kms": 138.16618099151177,
+   "cost": 982.7842365470673,
+   "non_members_given_velocity_pct": 0.23333333333333336,
+   "threshold": 2.0,
+   "narrow_edges_nm": [
+    507.09150905256445,
+    508.98053465412386,
+    510.75085713907396,
+    512.6184527630153,
+    514.4860483869564,
+    516.2563708719065,
+    518.145396473466
+   ],
+   "checks": {
+    "2.1": true,
+    "2.2": true,
+    "2.3": true,
+    "2.4": true,
+    "3.1": true
+   }
+  },
+  {
+   "set": "8 narrow + 2 break, designed together",
+   "n_filters": 10,
+   "hours_each": 4.8,
+   "correct": 5.616666666666666,
+   "wrong": 0.4083333333333333,
+   "wrong_fraction": 0.0677731673582296,
+   "rms_kms": 151.39958268521372,
+   "cost": 1034.3856937963249,
+   "non_members_given_velocity_pct": 0.31666666666666665,
+   "threshold": 2.75,
+   "narrow_edges_nm": [
+    506.37007008786566,
+    507.9564004620048,
+    509.53755943213804,
+    511.07248360784774,
+    512.6184527630153,
+    514.1644219181827,
+    515.6993460938925,
+    517.2805050640256,
+    518.8668354381648
+   ],
+   "checks": {
+    "2.1": true,
+    "2.2": true,
+    "2.3": true,
+    "2.4": true,
+    "3.1": true
+   }
+  }
+ ],
+ "n_filters": 8,
+ "n_narrow": 6,
+ "n_break": 2,
+ "hours_each": 6.0,
+ "narrow_edges_nm": [
+  507.09150905256445,
+  508.98053465412386,
+  510.75085713907396,
+  512.6184527630153,
+  514.4860483869564,
+  516.2563708719065,
+  518.145396473466
+ ],
+ "break_bands_nm": [
+  [
+   499.3626443848005,
+   512.3331026805096
+  ],
+  [
+   518.8183318283642,
+   531.7887901240732
+  ]
+ ],
+ "ambiguity_dchi2": 2.0,
+ "correct": 7.458333333333333,
+ "wrong": 0.625,
+ "wrong_fraction": 0.07731958762886598,
+ "rms_kms": 138.16618099151177,
+ "non_members_given_velocity_pct": 0.23333333333333336,
+ "given_per_observation": 8.083333333333334,
+ "requirements_failed": [],
+ "sweep": [
+  {
+   "total_h": 12,
+   "h_per_filter": 1.5,
+   "correct": 2.6333333333333333,
+   "wrong": 0.7,
+   "wrong_pct": 21.0
+  },
+  {
+   "total_h": 24,
+   "h_per_filter": 3.0,
+   "correct": 4.783333333333333,
+   "wrong": 0.6,
+   "wrong_pct": 11.145510835913313
+  },
+  {
+   "total_h": 48,
+   "h_per_filter": 6.0,
+   "correct": 7.383333333333334,
+   "wrong": 0.65,
+   "wrong_pct": 8.091286307053942
+  },
+  {
+   "total_h": 96,
+   "h_per_filter": 12.0,
+   "correct": 10.0,
+   "wrong": 0.7166666666666667,
+   "wrong_pct": 6.687402799377916
+  },
+  {
+   "total_h": 192,
+   "h_per_filter": 24.0,
+   "correct": 13.233333333333333,
+   "wrong": 0.8166666666666667,
+   "wrong_pct": 5.812574139976276
+  },
+  {
+   "total_h": 480,
+   "h_per_filter": 60.0,
+   "correct": 20.183333333333334,
+   "wrong": 0.9666666666666667,
+   "wrong_pct": 4.570527974783294
+  },
+  {
+   "total_h": 960,
+   "h_per_filter": 120.0,
+   "correct": 24.733333333333334,
+   "wrong": 0.8666666666666667,
+   "wrong_pct": 3.3854166666666665
+  },
+  {
+   "total_h": 2400,
+   "h_per_filter": 300.0,
+   "correct": 30.416666666666668,
+   "wrong": 0.85,
+   "wrong_pct": 2.718550106609808
+  },
+  {
+   "total_h": 4800,
+   "h_per_filter": 600.0,
+   "correct": 35.13333333333333,
+   "wrong": 0.6333333333333333,
+   "wrong_pct": 1.7707362534948743
+  },
+  {
+   "total_h": 10000,
+   "h_per_filter": 1250.0,
+   "correct": 38.666666666666664,
+   "wrong": 1.2,
+   "wrong_pct": 3.0100334448160537
+  },
+  {
+   "total_h": 50000,
+   "h_per_filter": 6250.0,
+   "correct": 41.4,
+   "wrong": 2.5166666666666666,
+   "wrong_pct": 5.730550284629981
+  },
+  {
+   "total_h": 1000000,
+   "h_per_filter": 125000.0,
+   "correct": 41.05,
+   "wrong": 3.8666666666666667,
+   "wrong_pct": 8.608534322820038
+  }
+ ],
+ "galaxies_reached": {
+  "12": 2,
+  "24": 5,
+  "48": 8,
+  "96": 9,
+  "192": 12,
+  "480": 19,
+  "960": 24,
+  "2400": 28,
+  "4800": 35,
+  "10000": 39,
+  "50000": 41,
+  "1000000": 41
+ },
+ "most_reached": 41,
+ "accuracy": {
+  "reported_per_observation": 8.083333333333334,
+  "rms_reported": 549.4479762032664,
+  "rms_correct": 138.16618099151177,
+  "median_abs": 106.66556185895422,
+  "p68": 158.37231021302108,
+  "p95": 637.3525438935327,
+  "within_tol_pct": 92.26804123711341,
+  "bias": -23.43367503057981
+ },
+ "recovered_cluster": "z 0.2971 +- 0.0010, sigma_v 919 +- 312 km/s",
+ "recovered_same_galaxies_true": "same galaxies, true: z 0.2969, sigma_v 770 km/s",
+ "median_snr_narrow": 1.1226187930760863,
+ "with_break": {
+  "layout": "6 narrow + 2 break, designed together",
+  "n_filters": 8,
+  "n_narrow": 6,
+  "n_break": 2,
+  "hours_each": 6.0,
+  "narrow_edges_nm": [
+   507.09150905256445,
+   508.98053465412386,
+   510.75085713907396,
+   512.6184527630153,
+   514.4860483869564,
+   516.2563708719065,
+   518.145396473466
+  ],
+  "break_bands_nm": [
+   [
+    499.3626443848005,
+    512.3331026805096
+   ],
+   [
+    518.8183318283642,
+    531.7887901240732
+   ]
+  ],
+  "ambiguity_dchi2": 2.0,
+  "correct": 7.458333333333333,
+  "wrong": 0.625,
+  "wrong_fraction": 0.07731958762886598,
+  "rms_kms": 138.16618099151177,
+  "non_members_given_velocity_pct": 0.23333333333333336,
+  "given_per_observation": 8.083333333333334,
+  "requirements_failed": [],
+  "sweep": [
+   {
+    "total_h": 12,
+    "h_per_filter": 1.5,
+    "correct": 2.6333333333333333,
+    "wrong": 0.7,
+    "wrong_pct": 21.0
+   },
+   {
+    "total_h": 24,
+    "h_per_filter": 3.0,
+    "correct": 4.783333333333333,
+    "wrong": 0.6,
+    "wrong_pct": 11.145510835913313
+   },
+   {
+    "total_h": 48,
+    "h_per_filter": 6.0,
+    "correct": 7.383333333333334,
+    "wrong": 0.65,
+    "wrong_pct": 8.091286307053942
+   },
+   {
+    "total_h": 96,
+    "h_per_filter": 12.0,
+    "correct": 10.0,
+    "wrong": 0.7166666666666667,
+    "wrong_pct": 6.687402799377916
+   },
+   {
+    "total_h": 192,
+    "h_per_filter": 24.0,
+    "correct": 13.233333333333333,
+    "wrong": 0.8166666666666667,
+    "wrong_pct": 5.812574139976276
+   },
+   {
+    "total_h": 480,
+    "h_per_filter": 60.0,
+    "correct": 20.183333333333334,
+    "wrong": 0.9666666666666667,
+    "wrong_pct": 4.570527974783294
+   },
+   {
+    "total_h": 960,
+    "h_per_filter": 120.0,
+    "correct": 24.733333333333334,
+    "wrong": 0.8666666666666667,
+    "wrong_pct": 3.3854166666666665
+   },
+   {
+    "total_h": 2400,
+    "h_per_filter": 300.0,
+    "correct": 30.416666666666668,
+    "wrong": 0.85,
+    "wrong_pct": 2.718550106609808
+   },
+   {
+    "total_h": 4800,
+    "h_per_filter": 600.0,
+    "correct": 35.13333333333333,
+    "wrong": 0.6333333333333333,
+    "wrong_pct": 1.7707362534948743
+   },
+   {
+    "total_h": 10000,
+    "h_per_filter": 1250.0,
+    "correct": 38.666666666666664,
+    "wrong": 1.2,
+    "wrong_pct": 3.0100334448160537
+   },
+   {
+    "total_h": 50000,
+    "h_per_filter": 6250.0,
+    "correct": 41.4,
+    "wrong": 2.5166666666666666,
+    "wrong_pct": 5.730550284629981
+   },
+   {
+    "total_h": 1000000,
+    "h_per_filter": 125000.0,
+    "correct": 41.05,
+    "wrong": 3.8666666666666667,
+    "wrong_pct": 8.608534322820038
+   }
+  ],
+  "galaxies_reached": {
+   "12": 2,
+   "24": 5,
+   "48": 8,
+   "96": 9,
+   "192": 12,
+   "480": 19,
+   "960": 24,
+   "2400": 28,
+   "4800": 35,
+   "10000": 39,
+   "50000": 41,
+   "1000000": 41
+  },
+  "most_reached": 41,
+  "accuracy": {
+   "reported_per_observation": 8.083333333333334,
+   "rms_reported": 549.4479762032664,
+   "rms_correct": 138.16618099151177,
+   "median_abs": 106.66556185895422,
+   "p68": 158.37231021302108,
+   "p95": 637.3525438935327,
+   "within_tol_pct": 92.26804123711341,
+   "bias": -23.43367503057981
+  },
+  "recovered_cluster": "z 0.2971 +- 0.0010, sigma_v 919 +- 312 km/s",
+  "recovered_same_galaxies_true": "same galaxies, true: z 0.2969, sigma_v 770 km/s",
+  "median_snr_narrow": 1.1226187930760863
+ },
+ "without_break": {
+  "layout": "8 narrow filters alone",
+  "n_filters": 8,
+  "n_narrow": 8,
+  "n_break": 0,
+  "hours_each": 6.0,
+  "narrow_edges_nm": [
+   505.04289813768287,
+   506.99423442298365,
+   508.9676736855975,
+   510.7650188461398,
+   512.6184527630153,
+   514.4718866798906,
+   516.269231840433,
+   518.2426711030467,
+   520.1940073883477
+  ],
+  "break_bands_nm": [],
+  "ambiguity_dchi2": 1.5,
+  "correct": 8.241666666666667,
+  "wrong": 1.0083333333333333,
+  "wrong_fraction": 0.109009009009009,
+  "rms_kms": 143.61698242942478,
+  "non_members_given_velocity_pct": 2.6833333333333336,
+  "given_per_observation": 9.25,
+  "requirements_failed": [
+   "3.4 wrong velocities among those reported"
+  ],
+  "sweep": [
+   {
+    "total_h": 12,
+    "h_per_filter": 1.5,
+    "correct": 2.6333333333333333,
+    "wrong": 0.8333333333333334,
+    "wrong_pct": 24.03846153846154
+   },
+   {
+    "total_h": 24,
+    "h_per_filter": 3.0,
+    "correct": 4.933333333333334,
+    "wrong": 0.8666666666666667,
+    "wrong_pct": 14.942528735632184
+   },
+   {
+    "total_h": 48,
+    "h_per_filter": 6.0,
+    "correct": 8.016666666666667,
+    "wrong": 0.8166666666666667,
+    "wrong_pct": 9.245283018867925
+   },
+   {
+    "total_h": 96,
+    "h_per_filter": 12.0,
+    "correct": 11.3,
+    "wrong": 0.9,
+    "wrong_pct": 7.377049180327869
+   },
+   {
+    "total_h": 192,
+    "h_per_filter": 24.0,
+    "correct": 15.1,
+    "wrong": 0.85,
+    "wrong_pct": 5.329153605015674
+   },
+   {
+    "total_h": 480,
+    "h_per_filter": 60.0,
+    "correct": 22.0,
+    "wrong": 0.8,
+    "wrong_pct": 3.508771929824561
+   },
+   {
+    "total_h": 960,
+    "h_per_filter": 120.0,
+    "correct": 27.566666666666666,
+    "wrong": 0.85,
+    "wrong_pct": 2.9912023460410557
+   },
+   {
+    "total_h": 2400,
+    "h_per_filter": 300.0,
+    "correct": 35.233333333333334,
+    "wrong": 0.5333333333333333,
+    "wrong_pct": 1.4911463187325256
+   },
+   {
+    "total_h": 4800,
+    "h_per_filter": 600.0,
+    "correct": 40.35,
+    "wrong": 0.2,
+    "wrong_pct": 0.4932182490752158
+   },
+   {
+    "total_h": 10000,
+    "h_per_filter": 1250.0,
+    "correct": 44.13333333333333,
+    "wrong": 0.08333333333333333,
+    "wrong_pct": 0.18846588767433095
+   },
+   {
+    "total_h": 50000,
+    "h_per_filter": 6250.0,
+    "correct": 47.45,
+    "wrong": 0.0,
+    "wrong_pct": 0.0
+   },
+   {
+    "total_h": 1000000,
+    "h_per_filter": 125000.0,
+    "correct": 48.0,
+    "wrong": 0.0,
+    "wrong_pct": 0.0
+   }
+  ],
+  "galaxies_reached": {
+   "12": 2,
+   "24": 4,
+   "48": 8,
+   "96": 11,
+   "192": 13,
+   "480": 21,
+   "960": 25,
+   "2400": 36,
+   "4800": 41,
+   "10000": 45,
+   "50000": 48,
+   "1000000": 48
+  },
+  "most_reached": 48,
+  "accuracy": {
+   "reported_per_observation": 9.25,
+   "rms_reported": 645.7053858794579,
+   "rms_correct": 143.61698242942478,
+   "median_abs": 107.89125617416461,
+   "p68": 169.2487466202459,
+   "p95": 1738.4589465632778,
+   "within_tol_pct": 89.0990990990991,
+   "bias": 6.031275920306631
+  },
+  "recovered_cluster": "z 0.2961 +- 0.0012, sigma_v 949 +- 278 km/s",
+  "recovered_same_galaxies_true": "same galaxies, true: z 0.2959, sigma_v 930 km/s",
+  "median_snr_narrow": 1.284748676518011
+ },
+ "with_vs_without_break": [
+  {
+   "quantity": "layout",
+   "without_break": "8 narrow filters alone",
+   "with_break": "6 narrow + 2 break, designed together",
+   "change": ""
+  },
+  {
+   "quantity": "filters",
+   "without_break": "8 narrow",
+   "with_break": "6 narrow + 2 break",
+   "change": "+0"
+  },
+  {
+   "quantity": "hours per filter",
+   "without_break": "6.0",
+   "with_break": "6.0",
+   "change": "no change"
+  },
+  {
+   "quantity": "narrow filters from-to [nm]",
+   "without_break": "505.04-520.19",
+   "with_break": "507.09-518.15",
+   "change": "different set"
+  },
+  {
+   "quantity": "median S/N per narrow filter",
+   "without_break": "1.28",
+   "with_break": "1.12",
+   "change": "-0.16"
+  },
+  {
+   "quantity": "given a velocity per observation",
+   "without_break": "9.2",
+   "with_break": "8.1",
+   "change": "-1.2"
+  },
+  {
+   "quantity": "measured correctly per observation (of 48)",
+   "without_break": "8.2",
+   "with_break": "7.5",
+   "change": "-0.8"
+  },
+  {
+   "quantity": "wrong, % of those given a velocity (limit 10)",
+   "without_break": "10.9",
+   "with_break": "7.7",
+   "change": "-3.2"
+  },
+  {
+   "quantity": "non-members given a velocity, %",
+   "without_break": "2.68",
+   "with_break": "0.23",
+   "change": "-2.45"
+  },
+  {
+   "quantity": "rms error of the correct ones [km/s]",
+   "without_break": "144",
+   "with_break": "138",
+   "change": "-5"
+  },
+  {
+   "quantity": "reported velocities within 406 km/s, %",
+   "without_break": "89.1",
+   "with_break": "92.3",
+   "change": "+3.2"
+  },
+  {
+   "quantity": "68% of reported velocities within [km/s]",
+   "without_break": "169",
+   "with_break": "158",
+   "change": "-11"
+  },
+  {
+   "quantity": "95% of reported velocities within [km/s]",
+   "without_break": "1738",
+   "with_break": "637",
+   "change": "-1101"
+  },
+  {
+   "quantity": "wrong at 12 h in total, %",
+   "without_break": "24.0",
+   "with_break": "21.0",
+   "change": "-3.0"
+  },
+  {
+   "quantity": "wrong at 24 h in total, %",
+   "without_break": "14.9",
+   "with_break": "11.1",
+   "change": "-3.8"
+  },
+  {
+   "quantity": "galaxies measured in half of observations, 48 h",
+   "without_break": "8",
+   "with_break": "8",
+   "change": "no change"
+  },
+  {
+   "quantity": "galaxies measured in half of observations, 192 h",
+   "without_break": "13",
+   "with_break": "12",
+   "change": "-1"
+  },
+  {
+   "quantity": "galaxies measured in half of observations, 960 h",
+   "without_break": "25",
+   "with_break": "24",
+   "change": "-1"
+  },
+  {
+   "quantity": "galaxies measured in half of observations, 10,000 h",
+   "without_break": "45",
+   "with_break": "39",
+   "change": "-6"
+  },
+  {
+   "quantity": "most galaxies ever reached (of 48)",
+   "without_break": "48",
+   "with_break": "41",
+   "change": "-7"
+  },
+  {
+   "quantity": "requirements with a limit",
+   "without_break": "FAIL: 3.4",
+   "with_break": "all pass",
+   "change": ""
+  }
+ ]
+}

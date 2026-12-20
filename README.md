@@ -140,6 +140,14 @@ The first four are in one zip file (86.5 MB): [gigabit-data-folders.zip](https:/
 
 **outputs/**: made by the scripts when they run.
 
+## Results in this repository
+
+**results/bullet_cluster_full_assessment/**: the full assessment of the Bullet Cluster with the three training sets, without and with the two break filters, and the training bins. README.txt inside lists the folders and the headline numbers.
+
+**results/cluster_full_assessment_summary.csv, .txt**: every cluster assessed (23 clusters, three training sets, without and with break filters).
+
+**results/cluster_full_assessment_by_redshift**: galaxies measured in 48 h, cluster by cluster in order of redshift (table and one figure per training set).
+
 ## How to use
 
 Packages needed are listed in requirements.txt, and the extra ones for data_scripts/ in requirements-data.txt:

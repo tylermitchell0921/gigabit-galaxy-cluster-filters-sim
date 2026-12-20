@@ -1,0 +1,44 @@
+
+==============================================================================================================
+7. WITH AGAINST WITHOUT THE BREAK FILTERS (trained on SDSS galaxies in clusters; 48 h in total in both)
+==============================================================================================================
+   quantity                                                            without break                             with break   change
+   layout                                                     8 narrow filters alone  6 narrow + 2 break, designed together   
+   filters                                                                  8 narrow                     6 narrow + 2 break   +0
+   hours per filter                                                              6.0                                    6.0   no change
+   narrow filters from-to [nm]                                         505.04-520.19                          507.09-518.15   different set
+   median S/N per narrow filter                                                 1.28                                   1.12   -0.16
+   given a velocity per observation                                              9.2                                    8.1   -1.2
+   measured correctly per observation (of 48)                                    8.2                                    7.5   -0.8
+   wrong, % of those given a velocity (limit 10)                                10.9                                    7.7   -3.2
+   non-members given a velocity, %                                              2.68                                   0.23   -2.45
+   rms error of the correct ones [km/s]                                          144                                    138   -5
+   reported velocities within 406 km/s, %                                       89.1                                   92.3   +3.2
+   68% of reported velocities within [km/s]                                      169                                    158   -11
+   95% of reported velocities within [km/s]                                     1738                                    637   -1101
+   wrong at 12 h in total, %                                                    24.0                                   21.0   -3.0
+   wrong at 24 h in total, %                                                    14.9                                   11.1   -3.8
+   galaxies measured in half of observations, 48 h                                 8                                      8   no change
+   galaxies measured in half of observations, 192 h                               13                                     12   -1
+   galaxies measured in half of observations, 960 h                               25                                     24   -1
+   galaxies measured in half of observations, 10,000 h                            45                                     39   -6
+   most galaxies ever reached (of 48)                                             48                                     41   -7
+   requirements with a limit                                               FAIL: 3.4                               all pass   
+
+   Galaxy by galaxy (measured correctly in at least half of the observations at 48 h):
+     with both sets: 7;  only with the break filters: 1 (P774);  only without them: 1 (P773)
+     galaxies whose share of correct observations changes by 10 points or more:
+         galaxy  brightness / median  correct without  correct with   change
+           P773                  4.5              58%            0%      -58
+           P858                  2.6              20%            5%      -15
+             P9                  1.0              13%            2%      -12
+           P173                  4.0              62%           73%      +11
+           P774                  3.5              41%           56%      +15
+           P860                  3.4               6%           21%      +15
+
+   In words:
+     The 48 h are shared between 8 filters instead of 8: 6.0 h per filter instead of 6.0 h.
+     Members measured correctly per observation: 8.2 without the break filters, 7.5 with them.
+     Wrong velocities: 10.9% of those reported without, 7.7% with (limit 10%).
+     Non-members given a velocity: 2.68% without, 0.23% with.
+     Error of the correct velocities: rms 144 km/s without, 138 km/s with.

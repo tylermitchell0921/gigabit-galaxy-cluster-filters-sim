@@ -1,0 +1,64 @@
+Bullet (MUSE), with the two break filters, trained on SDSS galaxies in clusters (data/sdss_clusters_training.npz)
+
+
+2. Test on the 48 real members (120 noise draws) and on 300 non-members:
+   set                                          filters h each  correct  wrong %  rms km/s    cost  non-members given a velocity  requirements
+   8 narrow filters alone                             8    6.0      8.2    10.9%       144   971.9                         2.68%  FAILS 3.4 (wrong over 10%)
+   the same 8 narrow + 2 break filters               10    4.8      7.9    11.2%       143   978.2                         0.47%  FAILS 3.4 (wrong over 10%)
+   4 narrow + 2 break, designed together              6    8.0      6.2     7.5%       136  1007.8                         0.08%  all pass
+   6 narrow + 2 break, designed together              8    6.0      7.5     7.7%       138   982.8                         0.23%  all pass
+   8 narrow + 2 break, designed together             10    4.8      5.6     6.8%       151  1034.4                         0.32%  all pass
+
+
+6. Final result for Bullet (MUSE), with the two break filters
+   Filter set: 6 narrow + 2 break filters = 8 filters; 48 h in total, 6.0 h per filter
+   filter kind     from nm    to nm   centre   FWHM  hours throughput  S/N median galaxy  S/N brightest
+        1 narrow    507.09   508.98   508.04   1.89    6.0        41%               1.17           13.9
+        2 narrow    508.98   510.75   509.87   1.77    6.0        42%               0.89            7.6
+        3 narrow    510.75   512.62   511.68   1.87    6.0        42%               1.24           11.1
+        4 narrow    512.62   514.49   513.55   1.87    6.0        43%               1.05           12.9
+        5 narrow    514.49   516.26   515.37   1.77    6.0        44%               1.19            9.8
+        6 narrow    516.26   518.15   517.20   1.89    6.0        44%               1.80           19.6
+        7 break     499.36   512.33   505.85  12.97    6.0        41%               7.69           72.1
+        8 break     518.82   531.79   525.30  12.97    6.0        47%              14.63          149.3
+   (S/N = signal-to-noise of the galaxy's light through that filter in its exposure)
+
+   Galaxies, per observation of 48 h (average of 120 simulated observations):
+     in the sample                 48
+     given a velocity                8.1  (17% of the sample)
+     velocity correct                7.5  (16% of the sample)
+     velocity wrong                  0.6  (7.7% of those given a velocity; limit 10%)
+     no velocity                    39.9
+     non-members given a velocity  0.23% of non-members
+   Velocity error of the correct ones: rms 138 km/s; of all given: 68% within 158 km/s
+   Longer exposure: 8 galaxies at 48 h, 12 at 192 h, 24 at 960 h, 35 at 4,800 h, 39 at 10,000 h; at most 41 of 48
+
+5. Requirements, with the two break filters (6 narrow + 2 break filters, 48 h):
+   req      what                                                 value                                                limit                                                result
+   1.1-1.3  physical filter: size, pixel loss, wedge             not part of the simulation                           for the filter vendor                                -
+   2.1      centre of the narrow set minus the line at mean z    0.00 nm                                              below BW/2 = 0.92 nm                                 PASS
+   2.2      span of the narrow set                               11.05 nm                                             at least 4 sigma = 8.32 nm                           PASS
+   2.3      narrowest filter (FWHM)                              1.77 nm                                              at least 0.5 nm                                      PASS
+   2.4      number of filters                                    8 (6 narrow + 2 break)                               4 to 10                                              PASS
+   3.1      wavelength range of all the filters                  499.4 to 531.8 nm                                    inside 300 to 1000 nm                                PASS
+   3.1      members with the line measured correctly             16% (7.5 of 48)                                      higher is better (no limit set)                      -
+   3.2      signal at least 3 x noise                            applied to every galaxy: 8.1 of 48 pass              feature depth at least 3 x its noise                 -
+   3.2      total exposure                                       48 h (4 x 12 h), 6.0 h per filter                    at most 48 h (F7)                                    PASS
+   3.3      velocity error of the correct ones                   rms 138 km/s                                         within sigma_v/3 = 406 km/s                          PASS
+   3.4      wrong velocities among those reported                7.7%                                                 at most 10%                                          PASS
+   3.5      members measured correctly                           7.5 of 48                                            more is better (no limit set)                        -
+   4.1      filter temperature rating                            not part of the simulation                           for the filter vendor                                -
+   5.1      inputs modelled                                      exposure time, line, filter bandwidths, real spectra all the listed inputs                                PASS
+   5.2      simulated velocities recovered (training clusters)   7.3 of 48 correct, rms 159 km/s                      agreement within uncertainty (no number set)         -
+   5.2      cluster values from the reported velocities          z 0.2971 +- 0.0010, sigma_v 919 +- 312 km/s          same galaxies, true: z 0.2969, sigma_v 770 km/s      PASS
+   5.3      the same against published values                    z 0.2971 +- 0.0010, sigma_v 919 +- 312 km/s          published: z 0.296, sigma_v 1283 +- 273 km/s (0.9 combined standard deviations apart in sigma_v) -
+   5.4      noise sources in noise.py                            source shot, sky, dark current, read noise           all 4                                                PASS
+   5.5      noise.py against Gia-E                               worst of 200 cases: 0.0e+00                          equal within 0.01 mag                                PASS
+   5.6      clusters the design process has run on               1 full assessments and 0 saved designs of other clusters more is better (no limit set)                        -
+   6.1      first-time user needs no help                        not checked by the simulation                        0 times                                              -
+   6.2      peak memory of this run                              0.6 GB                                               smaller is better (no limit set)                     -
+   6.3      input data publicly available                        SDSS, MUSE and DESI spectra are public               100%                                                 PASS
+
+   Every requirement with a limit that the simulation can check passes.
+   Note on 5.3: the galaxies that are measured are the bright ones, and their own true velocity spread (770 km/s) is smaller than
+   that of all 48 members (1217 km/s). The velocities recover the spread of the galaxies measured, not of the whole cluster.

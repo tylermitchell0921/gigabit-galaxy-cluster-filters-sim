@@ -1,0 +1,24 @@
+requirement,what,value,limit,result
+1.1-1.3,"physical filter: size, pixel loss, wedge",not part of the simulation,for the filter vendor,not checked by the simulation
+2.1,centre of the narrow set minus the line at mean z,0.00 nm,below BW/2 = 0.95 nm,PASS
+2.2,span of the narrow set,15.15 nm,at least 4 sigma = 8.32 nm,PASS
+2.3,narrowest filter (FWHM),1.80 nm,at least 0.5 nm,PASS
+2.4,number of filters,8 (8 narrow + 0 break),4 to 10,PASS
+3.1,wavelength range of all the filters,505.0 to 520.2 nm,inside 300 to 1000 nm,PASS
+3.1,members with the line measured correctly,17% (8.2 of 48),higher is better (no limit set),no limit set
+3.2,signal at least 3 x noise,applied to every galaxy: 9.2 of 48 pass,feature depth at least 3 x its noise,no limit set
+3.2,total exposure,"48 h (4 x 12 h), 6.0 h per filter",at most 48 h (F7),PASS
+3.3,velocity error of the correct ones,rms 144 km/s,within sigma_v/3 = 406 km/s,PASS
+3.4,wrong velocities among those reported,10.9%,at most 10%,FAIL
+3.5,members measured correctly,8.2 of 48,more is better (no limit set),no limit set
+4.1,filter temperature rating,not part of the simulation,for the filter vendor,not checked by the simulation
+5.1,inputs modelled,"exposure time, line, filter bandwidths, real spectra",all the listed inputs,PASS
+5.2,simulated velocities recovered (training clusters),"7.4 of 48 correct, rms 154 km/s",agreement within uncertainty (no number set),no limit set
+5.2,cluster values from the reported velocities,"z 0.2961 +- 0.0012, sigma_v 949 +- 278 km/s","same galaxies, true: z 0.2959, sigma_v 930 km/s",PASS
+5.3,the same against published values,"z 0.2961 +- 0.0012, sigma_v 949 +- 278 km/s","published: z 0.296, sigma_v 1283 +- 273 km/s (0.9 combined standard deviations apart in sigma_v)",no limit set
+5.4,noise sources in noise.py,"source shot, sky, dark current, read noise",all 4,PASS
+5.5,noise.py against Gia-E,worst of 200 cases: 0.0e+00,equal within 0.01 mag,PASS
+5.6,clusters the design process has run on,1 full assessments and 0 saved designs of other clusters,more is better (no limit set),no limit set
+6.1,first-time user needs no help,not checked by the simulation,0 times,not checked by the simulation
+6.2,peak memory of this run,0.6 GB,smaller is better (no limit set),no limit set
+6.3,input data publicly available,"SDSS, MUSE and DESI spectra are public",100%,PASS

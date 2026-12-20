@@ -1,0 +1,375 @@
+0. Inputs
+   cluster     : Bullet (MUSE), 48 member galaxies with spectra; mean z 0.2970, sigma_v 1217 km/s
+   spectra     : MUSE spectra (bullet_data/bullet_dataset); median brightness 1.0 x the Bullet members'
+   feature     : Ca H+K, rest 395.22 nm, observed at 512.62 nm
+   telescope   : 1.34 m, 0.033 arcsec per pixel, read noise 2.1 e-, dark current 0.005 e-/pixel/s, sky 25 mag/arcsec^2, 3.0 arcsec aperture
+   exposure    : 48 h in total, shared equally between the filters
+   training    : SDSS field galaxies at the Bullet's redshift (data/sdss_training.npz), scaled to the members' brightness, at simulated redshifts
+   break filters: 499.4-512.3 nm and 518.8-531.8 nm (GigaBIT throughput 41% and 47%)
+   rules       : line detected at 3 sigma; correct = within sigma_v/3 = 406 km/s; wrong velocities at most 10% of reported
+   training use: 1122 spectra; emission-line share 0.00 (measured from the members' Halpha)
+
+1. Design, narrow filters alone: 269 filter sets scored in 69 s; chosen 8 filters, 504.32 to 520.91 nm
+   Design, with the two break filters: 171 filter sets scored in 63 s (Nelder-Mead evaluations per filter count: 40, 48, 50; limit 300)
+
+2. Test on the 48 real members (120 noise draws) and on 300 non-members:
+   set                                          filters h each  correct  wrong %  rms km/s    cost  non-members given a velocity  requirements
+   8 narrow filters alone                             8    6.0      8.3     8.2%       140   967.2                         1.70%  all pass
+   the same 8 narrow + 2 break filters               10    4.8      7.3     7.2%       134   982.0                         0.12%  all pass
+   4 narrow + 2 break, designed together              6    8.0      7.6    12.3%       156   997.6                         0.15%  FAILS 3.4 (wrong over 10%)
+   6 narrow + 2 break, designed together              8    6.0      6.8     5.1%       135   993.6                         0.17%  all pass
+   8 narrow + 2 break, designed together             10    4.8      7.3     8.7%       141   988.8                         0.42%  all pass
+   (cost = the optimizer's score on the real members: lower is better. The chosen set is the lowest-cost layout with the break filters
+    that keeps wrong velocities within the limit and passes the filter requirements.)
+
+   Chosen: the same 8 narrow + 2 break filters
+   narrow filters [nm]: [504.32 506.85 508.77 510.75 512.62 514.49 516.47 518.39 520.91]
+   7.3 of 48 measured correctly (15%), 7.2% of reported wrong, rms error 134 km/s; 0.12% of non-members given a velocity
+
+==============================================================================================================
+WITH THE TWO BREAK FILTERS: the same 8 narrow + 2 break filters (8 narrow + 2 break filters; 4.8 h per filter)
+==============================================================================================================
+
+3. Exposure sweep, with the two break filters (set not re-optimized; 60 noise draws per time):
+     total h h per filter  correct  wrong  wrong %
+          12          1.2      2.0    0.5      19%
+          24          2.4      4.4    0.5       9%
+          48          4.8      7.3    0.5       6%
+          96          9.6      9.8    0.5       5%
+         192         19.2     13.4    0.5       3%
+         480         48.0     19.0    0.5       3%
+         960         96.0     23.9    0.5       2%
+       2,400        240.0     30.5    0.7       2%
+       4,800        480.0     35.9    0.6       2%
+      10,000      1,000.0     40.5    0.5       1%
+      50,000      5,000.0     44.1    0.2       1%
+   1,000,000    100,000.0     44.8    0.0       0%
+   Galaxies measured correctly in at least 50% of observations:
+     by        12 h:  1 of 48
+     by        24 h:  3 of 48
+     by        48 h:  8 of 48
+     by        96 h:  9 of 48
+     by       192 h: 12 of 48
+     by       480 h: 18 of 48
+     by       960 h: 24 of 48
+     by     2,400 h: 28 of 48
+     by     4,800 h: 37 of 48
+     by    10,000 h: 40 of 48
+     by    50,000 h: 45 of 48
+     by 1,000,000 h: 45 of 48
+   Not all are reached: 45 of 48 at most (first reached at 50,000 h); 3 never within 1,000,000 h.
+
+4. Velocity accuracy at 48 h, with the two break filters (7.8 velocities reported per observation):
+   of the reported velocities, 92.8% are within sigma_v/3 = 406 km/s of the truth
+   error of the correct ones: rms 134 km/s, mean (bias) -21 km/s
+   all reported: half are within 94 km/s, 68% within 150 km/s, 95% within 538 km/s
+   galaxies measured correctly in at least half of the observations: 8 of 48
+
+5. Requirements, with the two break filters (8 narrow + 2 break filters, 48 h):
+   req      what                                                 value                                                limit                                                result
+   1.1-1.3  physical filter: size, pixel loss, wedge             not part of the simulation                           for the filter vendor                                -
+   2.1      centre of the narrow set minus the line at mean z    0.00 nm                                              below BW/2 = 1.04 nm                                 PASS
+   2.2      span of the narrow set                               16.59 nm                                             at least 4 sigma = 8.32 nm                           PASS
+   2.3      narrowest filter (FWHM)                              1.87 nm                                              at least 0.5 nm                                      PASS
+   2.4      number of filters                                    10 (8 narrow + 2 break)                              4 to 10                                              PASS
+   3.1      wavelength range of all the filters                  499.4 to 531.8 nm                                    inside 300 to 1000 nm                                PASS
+   3.1      members with the line measured correctly             15% (7.3 of 48)                                      higher is better (no limit set)                      -
+   3.2      signal at least 3 x noise                            applied to every galaxy: 7.8 of 48 pass              feature depth at least 3 x its noise                 -
+   3.2      total exposure                                       48 h (4 x 12 h), 4.8 h per filter                    at most 48 h (F7)                                    PASS
+   3.3      velocity error of the correct ones                   rms 134 km/s                                         within sigma_v/3 = 406 km/s                          PASS
+   3.4      wrong velocities among those reported                7.2%                                                 at most 10%                                          PASS
+   3.5      members measured correctly                           7.3 of 48                                            more is better (no limit set)                        -
+   4.1      filter temperature rating                            not part of the simulation                           for the filter vendor                                -
+   5.1      inputs modelled                                      exposure time, line, filter bandwidths, real spectra all the listed inputs                                PASS
+   5.2      simulated velocities recovered (training clusters)   6.5 of 48 correct, rms 162 km/s                      agreement within uncertainty (no number set)         -
+   5.2      cluster values from the reported velocities          z 0.2968 +- 0.0010, sigma_v 812 +- 237 km/s          same galaxies, true: z 0.2969, sigma_v 760 km/s      PASS
+   5.3      the same against published values                    z 0.2968 +- 0.0010, sigma_v 812 +- 237 km/s          published: z 0.296, sigma_v 1283 +- 273 km/s (1.3 combined standard deviations apart in sigma_v) -
+   5.4      noise sources in noise.py                            source shot, sky, dark current, read noise           all 4                                                PASS
+   5.5      noise.py against Gia-E                               worst of 200 cases: 0.0e+00                          equal within 0.01 mag                                PASS
+   5.6      clusters the design process has run on               1 full assessments and 0 saved designs of other clusters more is better (no limit set)                        -
+   6.1      first-time user needs no help                        not checked by the simulation                        0 times                                              -
+   6.2      peak memory of this run                              0.6 GB                                               smaller is better (no limit set)                     -
+   6.3      input data publicly available                        SDSS, MUSE and DESI spectra are public               100%                                                 PASS
+
+   Every requirement with a limit that the simulation can check passes.
+   Note on 5.3: the galaxies that are measured are the bright ones, and their own true velocity spread (760 km/s) is smaller than
+   that of all 48 members (1217 km/s). The velocities recover the spread of the galaxies measured, not of the whole cluster.
+
+6. Final result for Bullet (MUSE), with the two break filters
+   Filter set: 8 narrow + 2 break filters = 10 filters; 48 h in total, 4.8 h per filter
+   filter kind     from nm    to nm   centre   FWHM  hours throughput  S/N median galaxy  S/N brightest
+        1 narrow    504.32   506.85   505.58   2.52    4.8        41%               1.44           14.8
+        2 narrow    506.85   508.77   507.81   1.92    4.8        41%               1.08           12.7
+        3 narrow    508.77   510.75   509.76   1.98    4.8        42%               0.88            8.0
+        4 narrow    510.75   512.62   511.68   1.87    4.8        42%               1.10            9.8
+        5 narrow    512.62   514.49   513.55   1.87    4.8        43%               0.94           11.5
+        6 narrow    514.49   516.47   515.48   1.98    4.8        44%               1.26           10.5
+        7 narrow    516.47   518.39   517.43   1.92    4.8        44%               1.67           18.2
+        8 narrow    518.39   520.91   519.65   2.52    4.8        45%               2.56           27.2
+        9 break     499.36   512.33   505.85  12.97    4.8        41%               6.85           64.2
+       10 break     518.82   531.79   525.30  12.97    4.8        47%              13.03          133.0
+   (S/N = signal-to-noise of the galaxy's light through that filter in its exposure)
+
+   Galaxies, per observation of 48 h (average of 120 simulated observations):
+     in the sample                 48
+     given a velocity                7.8  (16% of the sample)
+     velocity correct                7.3  (15% of the sample)
+     velocity wrong                  0.6  (7.2% of those given a velocity; limit 10%)
+     no velocity                    40.2
+     non-members given a velocity  0.12% of non-members
+   Velocity error of the correct ones: rms 134 km/s; of all given: 68% within 150 km/s
+   Longer exposure: 8 galaxies at 48 h, 12 at 192 h, 24 at 960 h, 37 at 4,800 h, 40 at 10,000 h; at most 45 of 48
+
+   Every galaxy given a velocity in at least one of the 120 observations (40 of 48; all 48 are in galaxies/sdss_field_with_break_galaxies.csv):
+       galaxy  actual z detected z      +- error km/s given a velocity  correct S/N per filter
+          P66    0.2972     0.2970  0.0003        -39             100%     100%           12.1
+         P822    0.2922     0.2922  0.0004         +1              99%      99%           10.6
+         P823    0.2968     0.2967  0.0007        -22              98%      95%            6.4
+         P703    0.2963     0.2961  0.0006        -52              91%      90%            6.2
+           P1    0.2954     0.2954  0.0008         -5              95%      88%            6.6
+         P859    0.2949     0.2948  0.0007        -31              75%      75%            5.9
+         P173    0.2998     0.2997  0.0010        -15              64%      58%            4.8
+         P774    0.3022     0.3019  0.0018        -72              56%      53%            4.0
+         P861    0.3067     0.3064  0.0015        -82              20%      18%            3.3
+         P860    0.3022     0.3015  0.0061       -159              22%      12%            1.9
+         P422    0.2998     0.3000  0.0013        +26              15%      12%            3.6
+         P116    0.2982     0.2980  0.0030        -33               8%       7%            1.6
+           P9    0.3014     0.3010  0.0012        -83               7%       6%            2.4
+         P631    0.2938     0.2940  0.0006        +48               2%       2%            2.2
+          P79    0.2931     0.2939  0.0052       +183               3%       2%            2.0
+         P479    0.2943     0.2946  0.0004        +58               2%       2%            1.3
+         P272    0.3067     0.3066  0.0004        -15               2%       2%            1.0
+         P858    0.2850     0.2839  0.0000       -254               1%       1%            4.9
+           P7    0.2893     0.2924  0.0050       +720               2%       1%            2.7
+         P445    0.3048     0.3092  0.0035      +1012               2%       1%            2.4
+         P779    0.2904     0.2932  0.0054       +657               2%       1%            2.4
+          P58    0.2945     0.2998  0.0056      +1241               2%       1%            1.5
+         P183    0.2957     0.2957  0.0000        +10               1%       1%            0.9
+           P8    0.3056     0.3054  0.0000        -42               1%       1%            0.8
+         P587    0.2982     0.2996  0.0016       +316               2%       1%            0.6
+         P740    0.2973     0.3030  0.0090      +1319               2%       0%            1.7
+         P267    0.2963     0.3053  0.0000      +2080               1%       0%            1.2
+         P412    0.2980     0.3010  0.0000       +683               1%       0%            1.0
+           P5    0.3034     0.2958  0.0000      -1737               1%       0%            0.8
+         P540    0.2976     0.3059  0.0063      +1911               2%       0%            0.8
+         P524    0.2962     0.3018  0.0000      +1287               1%       0%            0.7
+         P203    0.2896     0.3024  0.0000      +2977               1%       0%            0.7
+         P371    0.2944     0.3051  0.0000      +2468               1%       0%            0.6
+         P771    0.2970     0.3006  0.0000       +829               1%       0%            0.6
+         P214    0.2999     0.3110  0.0000      +2561               1%       0%            0.6
+         P446    0.3002     0.3029  0.0000       +614               1%       0%            0.6
+         P363    0.2994     0.3028  0.0000       +781               1%       0%            0.4
+         P271    0.2993     0.3124  0.0000      +3022               1%       0%            0.4
+         P635    0.3014     0.2884  0.0000      -2995               1%       0%            0.3
+         P248    0.3032     0.3059  0.0000       +630               1%       0%            0.2
+
+   One simulated observation (48 h): 8 galaxies given a velocity, 7 correct, 1 wrong
+       galaxy  actual z detected z error km/s  result
+           P7    0.2893     0.2924       +720  wrong
+         P822    0.2922     0.2928       +131  correct
+         P859    0.2949     0.2952        +75  correct
+           P1    0.2954     0.2956        +30  correct
+         P703    0.2963     0.2957       -131  correct
+         P823    0.2968     0.2970        +29  correct
+          P66    0.2972     0.2974        +54  correct
+         P774    0.3022     0.3018        -99  correct
+
+==============================================================================================================
+WITHOUT THE BREAK FILTERS: 8 narrow filters alone (8 narrow filters, no break filters; 6.0 h per filter)
+==============================================================================================================
+
+3. Exposure sweep, without the break filters (set not re-optimized; 60 noise draws per time):
+     total h h per filter  correct  wrong  wrong %
+          12          1.5      2.7    0.7      21%
+          24          3.0      5.0    0.7      12%
+          48          6.0      7.9    0.7       8%
+          96         12.0     11.2    0.7       6%
+         192         24.0     15.1    0.6       4%
+         480         60.0     22.0    0.9       4%
+         960        120.0     27.6    0.7       2%
+       2,400        300.0     35.2    0.6       2%
+       4,800        600.0     40.6    0.2       1%
+      10,000      1,250.0     44.6    0.0       0%
+      50,000      6,250.0     47.4    0.0       0%
+   1,000,000    125,000.0     48.0    0.0       0%
+   Galaxies measured correctly in at least 50% of observations:
+     by        12 h:  2 of 48
+     by        24 h:  4 of 48
+     by        48 h:  8 of 48
+     by        96 h: 10 of 48
+     by       192 h: 15 of 48
+     by       480 h: 20 of 48
+     by       960 h: 25 of 48
+     by     2,400 h: 35 of 48
+     by     4,800 h: 41 of 48
+     by    10,000 h: 45 of 48
+     by    50,000 h: 48 of 48
+     by 1,000,000 h: 48 of 48
+   All 48 are reached at 50,000 h.
+
+4. Velocity accuracy at 48 h, without the break filters (9.0 velocities reported per observation):
+   of the reported velocities, 91.8% are within sigma_v/3 = 406 km/s of the truth
+   error of the correct ones: rms 140 km/s, mean (bias) +10 km/s
+   all reported: half are within 104 km/s, 68% within 158 km/s, 95% within 609 km/s
+   galaxies measured correctly in at least half of the observations: 8 of 48
+
+5. Requirements, without the break filters (8 narrow filters, no break filters, 48 h):
+   req      what                                                 value                                                limit                                                result
+   1.1-1.3  physical filter: size, pixel loss, wedge             not part of the simulation                           for the filter vendor                                -
+   2.1      centre of the narrow set minus the line at mean z    0.00 nm                                              below BW/2 = 1.04 nm                                 PASS
+   2.2      span of the narrow set                               16.59 nm                                             at least 4 sigma = 8.32 nm                           PASS
+   2.3      narrowest filter (FWHM)                              1.87 nm                                              at least 0.5 nm                                      PASS
+   2.4      number of filters                                    8 (8 narrow + 0 break)                               4 to 10                                              PASS
+   3.1      wavelength range of all the filters                  504.3 to 520.9 nm                                    inside 300 to 1000 nm                                PASS
+   3.1      members with the line measured correctly             17% (8.3 of 48)                                      higher is better (no limit set)                      -
+   3.2      signal at least 3 x noise                            applied to every galaxy: 9.0 of 48 pass              feature depth at least 3 x its noise                 -
+   3.2      total exposure                                       48 h (4 x 12 h), 6.0 h per filter                    at most 48 h (F7)                                    PASS
+   3.3      velocity error of the correct ones                   rms 140 km/s                                         within sigma_v/3 = 406 km/s                          PASS
+   3.4      wrong velocities among those reported                8.2%                                                 at most 10%                                          PASS
+   3.5      members measured correctly                           8.3 of 48                                            more is better (no limit set)                        -
+   4.1      filter temperature rating                            not part of the simulation                           for the filter vendor                                -
+   5.1      inputs modelled                                      exposure time, line, filter bandwidths, real spectra all the listed inputs                                PASS
+   5.2      simulated velocities recovered (training clusters)   6.9 of 48 correct, rms 156 km/s                      agreement within uncertainty (no number set)         -
+   5.2      cluster values from the reported velocities          z 0.2961 +- 0.0010, sigma_v 877 +- 230 km/s          same galaxies, true: z 0.2960, sigma_v 888 km/s      PASS
+   5.3      the same against published values                    z 0.2961 +- 0.0010, sigma_v 877 +- 230 km/s          published: z 0.296, sigma_v 1283 +- 273 km/s (1.1 combined standard deviations apart in sigma_v) -
+   5.4      noise sources in noise.py                            source shot, sky, dark current, read noise           all 4                                                PASS
+   5.5      noise.py against Gia-E                               worst of 200 cases: 0.0e+00                          equal within 0.01 mag                                PASS
+   5.6      clusters the design process has run on               1 full assessments and 0 saved designs of other clusters more is better (no limit set)                        -
+   6.1      first-time user needs no help                        not checked by the simulation                        0 times                                              -
+   6.2      peak memory of this run                              0.6 GB                                               smaller is better (no limit set)                     -
+   6.3      input data publicly available                        SDSS, MUSE and DESI spectra are public               100%                                                 PASS
+
+   Every requirement with a limit that the simulation can check passes.
+   Note on 5.3: the galaxies that are measured are the bright ones, and their own true velocity spread (888 km/s) is smaller than
+   that of all 48 members (1217 km/s). The velocities recover the spread of the galaxies measured, not of the whole cluster.
+
+6. Final result for Bullet (MUSE), without the break filters
+   Filter set: 8 narrow filters, no break filters = 8 filters; 48 h in total, 6.0 h per filter
+   filter kind     from nm    to nm   centre   FWHM  hours throughput  S/N median galaxy  S/N brightest
+        1 narrow    504.32   506.85   505.58   2.52    6.0        41%               1.61           16.6
+        2 narrow    506.85   508.77   507.81   1.92    6.0        41%               1.22           14.3
+        3 narrow    508.77   510.75   509.76   1.98    6.0        42%               0.99            9.0
+        4 narrow    510.75   512.62   511.68   1.87    6.0        42%               1.24           11.1
+        5 narrow    512.62   514.49   513.55   1.87    6.0        43%               1.05           12.9
+        6 narrow    514.49   516.47   515.48   1.98    6.0        44%               1.42           11.8
+        7 narrow    516.47   518.39   517.43   1.92    6.0        44%               1.87           20.4
+        8 narrow    518.39   520.91   519.65   2.52    6.0        45%               2.87           30.6
+   (S/N = signal-to-noise of the galaxy's light through that filter in its exposure)
+
+   Galaxies, per observation of 48 h (average of 120 simulated observations):
+     in the sample                 48
+     given a velocity                9.0  (19% of the sample)
+     velocity correct                8.3  (17% of the sample)
+     velocity wrong                  0.7  (8.2% of those given a velocity; limit 10%)
+     no velocity                    39.0
+     non-members given a velocity  1.70% of non-members
+   Velocity error of the correct ones: rms 140 km/s; of all given: 68% within 158 km/s
+   Longer exposure: 8 galaxies at 48 h, 15 at 192 h, 25 at 960 h, 41 at 4,800 h, 45 at 10,000 h; at most 48 of 48
+
+   Every galaxy given a velocity in at least one of the 120 observations (43 of 48; all 48 are in galaxies/sdss_field_without_break_galaxies.csv):
+       galaxy  actual z detected z      +- error km/s given a velocity  correct S/N per filter
+          P66    0.2972     0.2971  0.0003         -9             100%     100%           13.6
+         P822    0.2922     0.2922  0.0004         +1              99%      99%           11.9
+         P823    0.2968     0.2969  0.0005        +20              97%      96%            7.2
+         P703    0.2963     0.2963  0.0007         +5              95%      93%            6.9
+           P1    0.2954     0.2954  0.0007         -7              91%      88%            7.4
+         P859    0.2949     0.2950  0.0008        +15              81%      78%            6.7
+         P773    0.2897     0.2903  0.0020       +131              69%      67%           17.0
+         P173    0.2998     0.2997  0.0015        -24              71%      64%            5.4
+         P774    0.3022     0.3023  0.0008         +4              45%      44%            4.4
+         P422    0.2998     0.2999  0.0014        +12              22%      18%            4.1
+           P9    0.3014     0.3014  0.0030         -7              19%      15%            2.7
+         P858    0.2850     0.2849  0.0047        -25              16%      11%            5.5
+         P861    0.3067     0.3060  0.0023       -164              12%      10%            3.8
+         P631    0.2938     0.2943  0.0048       +111               9%       6%            2.5
+         P860    0.3022     0.3021  0.0005        -16               5%       5%            2.2
+           P7    0.2893     0.2916  0.0042       +536               8%       3%            3.1
+         P445    0.3048     0.3049  0.0008        +40               3%       3%            2.7
+         P740    0.2973     0.2984  0.0012       +261               3%       3%            1.9
+         P116    0.2982     0.2981  0.0017        -24               8%       3%            1.8
+         P363    0.2994     0.3005  0.0023       +250               3%       2%            0.5
+         P779    0.2904     0.2965  0.0057      +1414               3%       2%            2.7
+          P79    0.2931     0.2937  0.0011       +144               2%       2%            2.2
+          P58    0.2945     0.2946  0.0014        +18               2%       2%            1.7
+         P479    0.2943     0.2937  0.0001       -148               2%       2%            1.5
+         P267    0.2963     0.2959  0.0021        -92               3%       2%            1.4
+         P412    0.2980     0.2975  0.0009       -111               2%       2%            1.1
+         P540    0.2976     0.2993  0.0058       +388               2%       2%            0.9
+         P771    0.2970     0.2959  0.0058       -244               2%       2%            0.6
+         P108    0.2933     0.2920  0.0000       -299               1%       1%            1.3
+         P204    0.2905     0.2965  0.0048      +1386               2%       1%            0.6
+         P271    0.2993     0.2985  0.0000       -186               1%       1%            0.5
+         P411    0.3061     0.2991  0.0071      -1607               2%       1%            0.4
+         P248    0.3032     0.3043  0.0027       +262               2%       1%            0.2
+         P272    0.3067     0.3083  0.0043       +377               2%       0%            1.1
+         P183    0.2957     0.3035  0.0010      +1801               2%       0%            1.0
+           P5    0.3034     0.2937  0.0020      -2223               2%       0%            0.9
+           P8    0.3056     0.2964  0.0040      -2099               4%       0%            0.9
+         P575    0.2977     0.3120  0.0000      +3315               1%       0%            0.8
+         P524    0.2962     0.3003  0.0022       +944               2%       0%            0.8
+         P203    0.2896     0.3012  0.0000      +2684               1%       0%            0.8
+         P431    0.2945     0.2963  0.0072       +417               2%       0%            0.8
+         P214    0.2999     0.2963  0.0000       -820               1%       0%            0.6
+         P686    0.2943     0.2905  0.0000       -891               1%       0%            0.4
+
+   One simulated observation (48 h): 10 galaxies given a velocity, 10 correct, 0 wrong
+       galaxy  actual z detected z error km/s  result
+         P773    0.2897     0.2908       +247  correct
+         P204    0.2905     0.2898       -165  correct
+         P822    0.2922     0.2921        -13  correct
+         P859    0.2949     0.2944       -110  correct
+           P1    0.2954     0.2957        +53  correct
+         P703    0.2963     0.2957       -150  correct
+         P823    0.2968     0.2963       -133  correct
+          P66    0.2972     0.2973        +31  correct
+         P173    0.2998     0.2995        -80  correct
+         P422    0.2998     0.2999        +24  correct
+
+==============================================================================================================
+7. WITH AGAINST WITHOUT THE BREAK FILTERS (trained on SDSS field galaxies at the Bullet's redshift; 48 h in total in both)
+==============================================================================================================
+   quantity                                                            without break                             with break   change
+   layout                                                     8 narrow filters alone    the same 8 narrow + 2 break filters   
+   filters                                                                  8 narrow                     8 narrow + 2 break   +2
+   hours per filter                                                              6.0                                    4.8   -1.2
+   narrow filters from-to [nm]                                         504.32-520.91                          504.32-520.91   same set
+   median S/N per narrow filter                                                 1.43                                   1.27   -0.16
+   given a velocity per observation                                              9.0                                    7.8   -1.2
+   measured correctly per observation (of 48)                                    8.3                                    7.3   -1.0
+   wrong, % of those given a velocity (limit 10)                                 8.2                                    7.2   -1.0
+   non-members given a velocity, %                                              1.70                                   0.12   -1.58
+   rms error of the correct ones [km/s]                                          140                                    134   -6
+   reported velocities within 406 km/s, %                                       91.8                                   92.8   +1.0
+   68% of reported velocities within [km/s]                                      158                                    150   -8
+   95% of reported velocities within [km/s]                                      609                                    538   -71
+   wrong at 12 h in total, %                                                    21.2                                   18.7   -2.5
+   wrong at 24 h in total, %                                                    11.7                                    9.2   -2.4
+   galaxies measured in half of observations, 48 h                                 8                                      8   no change
+   galaxies measured in half of observations, 192 h                               15                                     12   -3
+   galaxies measured in half of observations, 960 h                               25                                     24   -1
+   galaxies measured in half of observations, 10,000 h                            45                                     40   -5
+   most galaxies ever reached (of 48)                                             48                                     45   -3
+   requirements with a limit                                                all pass                               all pass   
+
+   Galaxy by galaxy (measured correctly in at least half of the observations at 48 h):
+     with both sets: 7;  only with the break filters: 1 (P774);  only without them: 1 (P773)
+     galaxies whose share of correct observations changes by 10 points or more:
+         galaxy  brightness / median  correct without  correct with   change
+           P773                  4.5              67%            0%      -67
+           P858                  2.6              11%            1%      -10
+
+   In words:
+     The 48 h are shared between 10 filters instead of 8: 4.8 h per filter instead of 6.0 h.
+     Members measured correctly per observation: 8.3 without the break filters, 7.3 with them.
+     Wrong velocities: 8.2% of those reported without, 7.2% with (limit 10%).
+     Non-members given a velocity: 1.70% without, 0.12% with.
+     Error of the correct velocities: rms 140 km/s without, 134 km/s with.
+
+Saved under /Users/tylermitchell/Documents/y4s1/capstone/gigabit-galaxy-cluster-filters-sim/outputs/bullet_cluster_full_assessment:
+  filter_set/sdss_field/                layouts_tested.csv, and with_break/ and without_break/ each with chosen_set.png, filters.csv, values.txt, requirements.csv
+  plots/                            redshifts/, sweeps/, velocity_errors/: sdss_field_with_break_... and sdss_field_without_break_...
+  plots/with_vs_without_break/      sdss_field_filter_sets.png, sdss_field_sweeps.png
+  galaxies/                         sdss_field_with_break_galaxies.csv, sdss_field_without_break_galaxies.csv, sdss_field_with_vs_without_break_galaxies.csv, and _one_observation.csv for each
+  tables/                           sdss_field_with_vs_without_break.csv and .txt, sdss_field_with_break_exposure_sweep.csv, sdss_field_without_break_exposure_sweep.csv
+  full_output/                      sdss_field_summary.txt, sdss_field_run.json
+  README.txt                        what is in each folder, and the headline numbers

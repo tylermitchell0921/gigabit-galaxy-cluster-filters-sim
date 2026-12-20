@@ -1,0 +1,27 @@
+Member galaxies measured correctly in one 48 h observation, cluster by cluster in order of redshift
+(average over the simulated observations; training set: sdss field; the other training sets are in the .csv)
+
+cluster                     z  members  x Bullet      without break         with break  change
+A2255 (DESI)            0.080       90      10.0      49.4 ( 55%)        35.9 ( 40%)   -13.5
+Cluster 234 (SDSS)      0.088       30      41.8      28.8 ( 96%)        24.0 ( 80%)    -4.8
+Cluster 234 (DESI)      0.088       30      11.0      19.4 ( 65%)        16.2 ( 54%)    -3.2
+A2142 (DESI)            0.090       79      10.8      52.1 ( 66%)        45.4 ( 57%)    -6.7
+Cluster 1249 (SDSS)     0.098       25      36.9      25.0 (100%)        25.0 (100%)    +0.0
+Cluster 1249 (DESI)     0.098       30       5.6      11.4 ( 38%)        10.4 ( 35%)    -1.0
+A2034 (DESI)            0.114      130      12.4     101.5 ( 78%)        89.5 ( 69%)   -12.0
+A2069 (DESI)            0.114       37       9.9      27.4 ( 74%)        25.1 ( 68%)    -2.3
+Cluster 1652 (SDSS)     0.116       30      25.2      29.6 ( 99%)        27.7 ( 92%)    -1.9
+Cluster 65 (DESI)       0.167       30       7.1      20.4 ( 68%)        16.9 ( 56%)    -3.5
+A1914 (DESI)            0.168       91       7.8      68.4 ( 75%)        60.1 ( 66%)    -8.3
+Cluster 3833 (DESI)     0.168       26       5.3       7.8 ( 30%)         6.3 ( 24%)    -1.5
+Cluster 42 (DESI)       0.185       30       6.6      19.2 ( 64%)        13.8 ( 46%)    -5.4
+Cluster 2188 (DESI)     0.210       22       6.6      14.0 ( 64%)        11.2 ( 51%)    -2.8
+Cluster 2901 (DESI)     0.218       22       6.6      10.6 ( 48%)         7.2 ( 33%)    -3.4
+Cluster 603 (DESI)      0.233       27       5.7      18.8 ( 70%)        14.6 ( 54%)    -4.2
+Cluster 133 (DESI)      0.233       30       5.8      18.2 ( 61%)        15.1 ( 50%)    -3.1
+A1758 (DESI)            0.277       39       5.9      26.9 ( 69%)        20.1 ( 52%)    -6.8
+Cluster 4057 (DESI)     0.292       30       5.9      21.4 ( 71%)        16.7 ( 56%)    -4.7
+Bullet (MUSE)           0.297       48       1.0       8.3 ( 17%)         7.3 ( 15%)    -1.0
+Cluster 2972 (DESI)     0.316       23       4.0       6.9 ( 30%)         6.7 ( 29%)    -0.2
+Cluster 406 (DESI)      0.323       26       4.8      21.0 ( 81%)        20.1 ( 77%)    -0.9
+SMACS2031 (MUSE)        0.340       47       0.4       3.1 (  7%)         2.2 (  5%)    -0.9

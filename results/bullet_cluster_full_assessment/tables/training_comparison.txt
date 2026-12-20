@@ -1,0 +1,31 @@
+Bullet (MUSE) with each training set, without and with the two break filters
+(test galaxies: the same 48 members; non-members: the same SDSS field galaxies; 48 h in total in every case)
+
+Without the Break Filters:
+ training set                 layout narrow range nm  h per filter  correct  wrong %  rms km/s  non-members %  68% within km/s
+   sdss field 8 narrow filters alone   504.32-520.91           6.0      8.3      8.2       140           1.70              158
+sdss clusters 8 narrow filters alone   505.04-520.19           6.0      8.2     10.9       144           2.68              169
+desi clusters 8 narrow filters alone   505.11-520.13           6.0      8.7      9.4       151           3.20              174
+ training set  galaxies at 48 h  at 960 h  at 10,000 h  most requirements
+   sdss field                 8        25           45    48     all pass
+sdss clusters                 8        25           45    48  FAILED: 3.4
+desi clusters                 8        26           45    48     all pass
+
+With the Two Break Filters:
+ training set                                layout narrow range nm  h per filter  correct  wrong %  rms km/s  non-members %  68% within km/s
+   sdss field   the same 8 narrow + 2 break filters   504.32-520.91           4.8      7.3      7.2       134           0.12              150
+sdss clusters 6 narrow + 2 break, designed together   507.09-518.15           6.0      7.5      7.7       138           0.23              158
+desi clusters 8 narrow + 2 break, designed together   504.45-520.78           4.8      7.6      7.8       155           0.23              177
+ training set  galaxies at 48 h  at 960 h  at 10,000 h  most requirements
+   sdss field                 8        24           40    45     all pass
+sdss clusters                 8        24           39    41     all pass
+desi clusters                 8        24           43    45     all pass
+
+Change from adding the break filters (with minus without):
+ training set  correct  wrong % points  rms km/s  non-members % points  galaxies at 48 h  at 960 h  at 10,000 h
+   sdss field     -1.0            -1.0        -6                 -1.58                 0        -1           -5
+sdss clusters     -0.8            -3.2        -5                 -2.45                 0        -1           -6
+desi clusters     -1.1            -1.6         5                 -2.97                 0        -2           -2
+
+correct = members measured correctly per observation (of 48); wrong % = share of the reported velocities that are wrong (limit 10);
+non-members % = share of non-member galaxies given a velocity; galaxies at ... h = measured correctly in at least half of the observations.

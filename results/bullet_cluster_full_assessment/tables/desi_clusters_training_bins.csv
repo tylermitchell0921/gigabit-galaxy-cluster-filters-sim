@@ -1,0 +1,37 @@
+training,sample,case,bin,galaxies,correct_pct,wrong_pct,few_galaxies
+desi_clusters,"training galaxies, own brightness",without_break,em 50-100,1,0.0,3.3333333333333335,True
+desi_clusters,"training galaxies, own brightness",without_break,em 0-20,1,0.0,5.0,True
+desi_clusters,"training galaxies, own brightness",without_break,abs 0-20,148,6.114864864864865,6.475225225225225,False
+desi_clusters,"training galaxies, own brightness",without_break,abs 20-50,386,65.10794473229707,4.158031088082901,False
+desi_clusters,"training galaxies, own brightness",without_break,abs 50-100,169,93.86587771203158,0.591715976331361,False
+desi_clusters,"training galaxies, own brightness",without_break,abs 100-200,31,100.0,0.0,False
+desi_clusters,"training galaxies, own brightness",without_break,abs 200-300,3,100.0,0.0,True
+desi_clusters,"training galaxies, own brightness",without_break,abs 300+,7,100.0,0.0,True
+desi_clusters,"training galaxies, own brightness",without_break,all,746,61.66219839142091,3.5813226094727435,False
+desi_clusters,"training galaxies, own brightness",with_break,em 50-100,1,0.0,0.0,True
+desi_clusters,"training galaxies, own brightness",with_break,em 0-20,1,0.0,0.0,True
+desi_clusters,"training galaxies, own brightness",with_break,abs 0-20,148,2.150900900900901,0.855855855855856,False
+desi_clusters,"training galaxies, own brightness",with_break,abs 20-50,386,52.944732297063894,3.4801381692573408,False
+desi_clusters,"training galaxies, own brightness",with_break,abs 50-100,169,89.0828402366864,1.4694280078895463,False
+desi_clusters,"training galaxies, own brightness",with_break,abs 100-200,31,94.40860215053763,0.16129032258064516,False
+desi_clusters,"training galaxies, own brightness",with_break,abs 200-300,3,100.0,0.0,True
+desi_clusters,"training galaxies, own brightness",with_break,abs 300+,7,100.0,0.0,True
+desi_clusters,"training galaxies, own brightness",with_break,all,746,53.266309204647015,2.310098302055407,False
+desi_clusters,"training galaxies, at the members' brightness",without_break,em 0-20,2,0.0,10.833333333333334,True
+desi_clusters,"training galaxies, at the members' brightness",without_break,abs 0-20,594,1.9668911335578,2.1885521885521886,False
+desi_clusters,"training galaxies, at the members' brightness",without_break,abs 20-50,118,60.29661016949154,4.533898305084745,False
+desi_clusters,"training galaxies, at the members' brightness",without_break,abs 50-100,32,91.45833333333333,1.0416666666666665,False
+desi_clusters,"training galaxies, at the members' brightness",without_break,all,746,15.026809651474531,2.5335120643431637,False
+desi_clusters,"training galaxies, at the members' brightness",with_break,em 0-20,2,0.0,0.0,True
+desi_clusters,"training galaxies, at the members' brightness",with_break,abs 0-20,594,0.9427609427609428,0.7940516273849607,False
+desi_clusters,"training galaxies, at the members' brightness",with_break,abs 20-50,118,50.62146892655367,3.4887005649717517,False
+desi_clusters,"training galaxies, at the members' brightness",with_break,abs 50-100,32,80.98958333333333,0.10416666666666667,False
+desi_clusters,"training galaxies, at the members' brightness",with_break,all,746,12.231903485254692,1.188561215370867,False
+desi_clusters,cluster members,without_break,abs 0-20,39,3.2692307692307696,1.8162393162393164,False
+desi_clusters,cluster members,without_break,abs 20-50,7,77.5,2.738095238095238,True
+desi_clusters,cluster members,without_break,abs 50-100,2,98.75,0.0,True
+desi_clusters,cluster members,without_break,all,48,18.072916666666668,1.875,False
+desi_clusters,cluster members,with_break,abs 0-20,39,2.8418803418803416,1.1111111111111112,False
+desi_clusters,cluster members,with_break,abs 20-50,7,66.07142857142857,2.976190476190476,True
+desi_clusters,cluster members,with_break,abs 50-100,2,92.91666666666666,0.0,True
+desi_clusters,cluster members,with_break,all,48,15.815972222222221,1.3368055555555556,False
