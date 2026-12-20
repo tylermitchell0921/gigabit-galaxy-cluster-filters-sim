@@ -89,6 +89,8 @@ uses cost.py grade (brute force, then Nelder-Mead) until it finds best set. filt
 
 Phase 1 complete when fit.py recovers the wavelength put in.
 
+These two scripts are also the first thing to run when a result looks wrong (see "If a result looks wrong" below).
+
 ## Phase2_full_model: real spectra, line selection, filter optimization
 
 **run_bullet.py**: chooses the filter set for the Bullet Cluster. holds the run settings the other scripts import
@@ -305,6 +307,18 @@ signal and noise against independent calculations (after run_bullet.py): python3
 noise formula against Emma's Gia-E: python3 -m Phase1_baseline.test_match_emma_noise
 
 optimizer on a problem with a known answer: python3 -m Phase2_full_model.test_optimizer_toy
+
+## If a result looks wrong
+
+Check from the bottom up. The first step that fails shows which layer the problem is in.
+
+1. Signal and noise (Phase 1). `python3 -m Phase1_baseline.test_match_emma_noise` must print PASS, and `python3 -m Phase1_baseline.check_noise` must print "All checks passed". Run these after any change to config.py, noise.py, flux.py or throughput.py. check_noise also prints the noise budget, which shows which noise term dominates.
+2. Design (Phase 2). `python3 -m Phase2_full_model.test_optimizer_toy` must converge on its known answer. With the delivered values, `python3 -m Phase2_full_model.run_bullet` chooses 8 filters from 504.32 to 520.91 nm and measures 8.3 of 48 galaxies.
+3. Requirements and results (Phase 3). `python3 -m Phase3_testing.validate` must print "All checked requirements pass", and `python3 -m Phase3_testing.cluster_full_assessment Bullet all` must reproduce the numbers in results/bullet_cluster_full_assessment/.
+
+Phase 1 only checks the signal and noise. A wrong filter set or a wrong fit can still pass it.
+
+test_match_emma_noise.py switches the measurement aperture to the star setting of Emma's code for the comparison, so a pass shows that the noise formula is right, not that the 3.0 arcsec galaxy aperture is.
 
 ## Known limits
 
