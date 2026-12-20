@@ -1008,6 +1008,8 @@ def run_all(name="Bullet", members_file=None):
         list(pool.map(one, TRAININGS))
     print(f"all done in {time.time() - t0:.0f} s")
     compare_trainings(name, members_file)
+    from Phase3_testing import training_bins                                  # the three training sets in bins of line flux, side by side
+    training_bins.compare(name, members_file)
 
 
 def compare_trainings(name="Bullet", members_file=None):
@@ -1287,7 +1289,10 @@ def cli(argv, default="Bullet"):
         return run_all(name, options.get("--members"))
     if "table" in commands:                                                   # the comparison again from the saved runs, without re-running
         return compare_trainings(name, options.get("--members"))
-    sys.exit(0 if main(name, train=options.get("--train"), show="--no-show" not in argv, members_file=options.get("--members")) else 1)
+    passed = main(name, train=options.get("--train"), show="--no-show" not in argv, members_file=options.get("--members"))
+    from Phase3_testing import training_bins                                  # the training galaxies in bins of line flux, from the run just saved
+    training_bins.run(name, options.get("--train"), options.get("--members"), show="--no-show" not in argv)
+    sys.exit(0 if passed else 1)
 
 
 if __name__ == "__main__":

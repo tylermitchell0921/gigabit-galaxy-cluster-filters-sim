@@ -1,0 +1,6 @@
+# Extra packages needed only by data_scripts/ (downloading spectra).   pip install -r requirements-data.txt
+requests
+astroquery
+pyvo
+sparclclient
+ppxf

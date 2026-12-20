@@ -11,7 +11,7 @@ Start with the first two sections. Most runs need nothing else.
 | Name | Delivered value | Kind | What it does |
 |---|---|---|---|
 | CLUSTER | "Bullet" | choice | the cluster to run: a name from the `cluster` column of usable_clusters.csv |
-| WHAT_TO_RUN | "assess" | choice | "assess" = design a set and test it. "list" = the clusters that can be run. "table" = compare the training sets again from saved runs. "summary" = one table of every cluster assessed |
+| WHAT_TO_RUN | "assess" | choice | "assess" = design a set and test it. "list" = the clusters that can be run. "table" = compare the training sets again from saved runs. "summary" = one table of every cluster assessed. "bins" = the training bins again from saved runs |
 | TRAINING | "sdss_field" | choice | galaxies the set is designed on: "sdss_field", "sdss_clusters", "desi_clusters", or "all" for the three side by side |
 | SHOW_PLOTS | False | switch | True opens each figure in a window. False only saves them |
 | MEMBERS_FILE | None | file | None = the cluster's galaxies come from the file in usable_clusters.csv. Or name a file to take them from |
@@ -148,6 +148,8 @@ The full assessment imports these, so they apply to every cluster.
 | TIMES_H (exposure_sweep.py) | 12 to 1,000,000 | list | total exposure times of the sweep |
 | N_DRAWS (exposure_sweep.py) | 60 | number | noise draws per exposure time in the sweep (the full assessment uses it too) |
 | HALF (exposure_sweep.py) | 0.5 | number | a galaxy is "measured" if correct in at least this share of observations |
+| N_DRAWS_BINS (training_bins.py) | 60 | number | simulated observations of each training galaxy for the bins |
+| MIN_IN_BIN (training_bins.py) | 10 | number | a bin with fewer galaxies than this is flagged |
 
 # Phase1_baseline/check_noise.py and Phase2_full_model/run_pool_cluster.py
 
@@ -158,6 +160,63 @@ The full assessment imports these, so they apply to every cluster.
 | MIN_MEMBERS (run_pool_cluster.py) | 20 | number | fewest member galaxies a cluster needs |
 | ALL_LINES (run_pool_cluster.py) | ten features | list | the features `--lines all` runs |
 | FLUX_BIN_EDGES (run_pool_cluster.py) | 0, 20, 50, 100, 200, 300 | list | bin edges of the line-flux bins |
+
+# Where the values come from
+
+The source of each value is written beside it in its own file. This section sorts them by how well they are supported.
+
+**From the instrument documentation, a vendor or the client**
+
+| Value | Source |
+|---|---|
+| wavelength range, mirror diameter, pixel scale, read noise, dark current, focal ratio, seeing | Xu, MSc report (GigaBIT parameters) |
+| OPTICS_LOSS 0.93, SKY_MAG 25 | Gia-E defaults. 25 mag/arcsec^2 is the best value measured on SuperBIT (range 18 to 25), so it is a best case |
+| FILTER_PEAK 0.80, FILTER_SHAPE, MIN_WIDTH_NM 0.5 | Materion (meeting and datasheet) |
+| MAX_FILTERS 10, RANGE_NM, DETECT_SIGMA 3 | requirements F2, F4 / 3.1, 3.2 |
+| T_TOTAL_H 48, COSMIC_RAY_FRAME_S 360 | Netterfield, Nov 17: time in units of 12 h, individual exposures of 6 minutes |
+| VERR_FRAC 1/3 | Netterfield, Nov 17 (about one third of the rms velocity); adopted by the team Dec 16 |
+| BREAK_BANDS_REST_NM | D_n(4000) bands, Balogh et al. 1999 |
+| rest wavelengths of the features | vacuum wavelengths; Ca H+K is the midpoint of K 393.48 and H 396.96 nm |
+
+**From the literature, with an assumption**
+
+| Value | Source and assumption |
+|---|---|
+| COSMIC_RAY_RATE_CM2_S 2.8 | upper value of the FIREBall-2 balloon flight (Hamden et al. 2020). The detector area used to convert it (3.54 cm^2) has not been checked against the datasheet |
+| COSMIC_RAY_PIXELS_PER_HIT 7 | typical for Hubble's CCDs (Miles et al. 2021). Not measured for GigaBIT's sensor |
+| EMITTER_EW_NM 0.3 | the usual 3 A line between line-emitting and retired galaxies. The reference has not been checked |
+| continuum windows of G band, Mg b, Na D, Hbeta | close to the Lick index pseudo-continua (Worthey et al. 1994) |
+
+**Team decisions**
+
+| Value | Decision |
+|---|---|
+| MAX_WRONG_FRACTION 0.10 | reliability rule, team, Dec 16 |
+| MISS_PENALTY_KMS 1000 | form of the cost function (rms + 1000 x missed share) |
+| SDSS_HALF_RANGE_Z 0.001 | the team's Bullet query (z 0.295 to 0.297) |
+| FLUX_BIN_EDGES | the team's line-flux bins |
+| one readout per filter exposure | team, November: sub-exposures are not modelled for read noise |
+
+**Not set by a requirement, a source or a recorded test**
+
+| Value | Note |
+|---|---|
+| PHOT_APERTURE_DIAM_ARCSEC 3.0 | the largest effect of any value here: dark current x pixels in the aperture is about 95% of the noise variance |
+| APERTURE_ENCLOSED_FRAC 1.0 | assumes all of a galaxy's light falls inside the aperture |
+| MIN_WIDTH_NM 0.5 against requirement 2.3 | requirement 2.3 as submitted says 0.15 nm; the code uses Materion's 0.5 nm |
+| N_MIRRORS 6 | no source written beside it |
+| continuum windows of Halpha and Ca H+K, LINE_WIDTH_REST_NM | not from a published source. The windows only set a straight continuum under the feature |
+| MIN_MEMBERS 20 | fewest galaxies a cluster needs to be tested on |
+| MIN_IN_BIN 10, N_DRAWS_BINS 60 | flag for a thin bin, and sample size of the bins |
+| HALF 0.5 | a galaxy counts as measured in the sweep if correct in at least half of the observations |
+| N_TRAIN 4, N_DRAWS_TRAIN 10, N_DRAWS_FINAL 120, N_FINAL 5, N_DRAWS 60, N_INTERLOPERS 300, N_DRAWS_INTERLOPER 20 | sample sizes chosen for run time |
+| optimizer settings (span scan 1 to 6 sigma in steps of 0.5, SIMPLEX_STEP, XATOL, FATOL, MAXFEV 300, PENALTY) | numerical settings |
+| Z_GRID_NSIGMA 3, Z_GRID_STEP, AMBIGUITY_GRID, GRID_STEP_NM, GRID_PAD_WIDTHS, TEMPLATE_PAD_NM, TEMPLATE_STEP_NM | numerical settings |
+| TIMES_H, Z_INTERLOPER, FLANK_NM, GOF_P, BROAD_SHORT_H | chosen ranges; the last three are used only when extra_filters_test.py is run on its own |
+| training files: 150 clusters, richness 40 or more, 1.5 Mpc, 3,000 km/s, 30 galaxies per cluster | selection used by the data_scripts for the cluster training sets |
+| data/clusters.csv | values typed from Richard et al. 2021, Tables 1, 4 and 5; not checked line by line |
+
+Random seeds (TRAIN_SEED 11, FINAL_SEED 999) are arbitrary by nature; they are fixed so that every filter set sees the same redshifts and noise.
 
 # Switches at a glance
 

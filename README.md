@@ -110,6 +110,8 @@ Phase 2 complete when optimizer.py outputs optimized set of filters.
 
 **exposure_sweep.py**: how many Bullet galaxies the chosen set measures as total exposure time grows.
 
+**training_bins.py**: the training galaxies in bins of their Ca H+K line flux: how many are in each bin, and what share of each bin the chosen set measures correctly. made at the end of every full assessment, for the training set of that run.
+
 Phase 3 complete when validate.py determines pass or fail of requirements or if rerun is required.
 
 ## data_scripts: the scripts that download the spectra
@@ -140,14 +142,17 @@ These are sent separately. Put them in the top folder of the repo, next to sim_p
 
 ## How to use
 
-Packages needed: numpy, scipy, pandas, pyarrow, matplotlib, astropy. For data_scripts/: astroquery and requests.
+Packages needed are listed in requirements.txt, and the extra ones for data_scripts/ in requirements-data.txt:
+
+    pip install -r requirements.txt
+    pip install -r requirements-data.txt      # only to download spectra
 
 The short way: open run_simulation.py, set the inputs at the top, and run it.
 
     python3 run_simulation.py
 
     CLUSTER     = "Bullet"        # a name from usable_clusters.csv
-    WHAT_TO_RUN = "assess"        # "assess", "list", "table" or "summary"
+    WHAT_TO_RUN = "assess"        # "assess", "list", "table", "summary" or "bins"
     TRAINING    = "sdss_field"    # "sdss_field", "sdss_clusters", "desi_clusters" or "all"
     SHOW_PLOTS  = False
 
@@ -195,6 +200,7 @@ Then for each of the two cases (without break, with break):
 5. Requirements: the set against each requirement, pass or fail.
 6. Final result: each filter with its exposure and signal-to-noise, the galaxy counts, every galaxy's actual and detected redshift.
 7. With against without: one table of what changed, galaxy by galaxy too.
+8. Training bins: the training galaxies in bins of line flux, through the chosen sets.
 
 ## What it outputs
 
@@ -219,6 +225,13 @@ Everything goes to `outputs/<cluster>_cluster_full_assessment/`. README.txt ther
 **tables/**: what changed with the break filters, the exposure sweeps, the training sets side by side.
 
 **full_output/**: everything a run printed, and every number as JSON.
+
+Training bins, from training_bins.py at the end of each run
+
+- tables/, one file per training set: number of galaxies and share measured correctly in each bin of line flux
+- galaxies/, one file per training set: every training galaxy with its line flux and bin
+- plots/bins/, one figure per training set
+- plots/training_bins_comparison.png and tables/training_bins_comparison.csv: the three training sets side by side (from `all`)
 
 In outputs/ itself, from `list` and `summary`:
 

@@ -41,6 +41,6 @@ COSMIC_RAY_FRAME_S = 360.0      # length of one frame [s]. A hit spoils a pixel 
 # aperture settings (switch between Emma's code check and galaxy simulations)
 # PHOT_APERTURE_DIAM_ARCSEC = 2.04 * SEEING_ARCSEC   # Emma check (Gia-E functions.py line 54)
 # APERTURE_ENCLOSED_FRAC = 1.0                       # Gia-E assumes all star light is in the aperture
-PHOT_APERTURE_DIAM_ARCSEC = 3.0   # galaxy: 
-APERTURE_ENCLOSED_FRAC = 1.0       # galaxy:
+PHOT_APERTURE_DIAM_ARCSEC = 3.0   # galaxy runs. Team choice: not set by a requirement or a source
+APERTURE_ENCLOSED_FRAC = 1.0       # galaxy runs. Assumes all of a galaxy's light falls inside the aperture
 # ===================== END OF USER INPUTS =====================

@@ -16,6 +16,7 @@ WHAT_TO_RUN = "assess"        # "assess"   design a filter set for CLUSTER and t
                               # "list"     print every cluster that can be run, and add new ones to usable_clusters.csv
                               # "table"    the comparison of training sets for CLUSTER again, from the saved runs (no re-run)
                               # "summary"  one table of every cluster assessed so far
+                              # "bins"     the training galaxies in bins of line flux again, from the saved run (no re-run)
 TRAINING = "sdss_field"       # the galaxies the filter set is designed on:
                               # "sdss_field", "sdss_clusters", "desi_clusters", or "all" (the three side by side, at the same time)
 SHOW_PLOTS = False            # switch. True: open each figure in a window as it is made. False: only save them
@@ -43,8 +44,8 @@ def run(cluster=CLUSTER, what=WHAT_TO_RUN, training=TRAINING, show_plots=SHOW_PL
         return cfa.list_targets()
     if what == "summary":
         return cfa.summary(show=show_plots)
-    if what not in ("assess", "table"):
-        sys.exit(f'WHAT_TO_RUN must be "assess", "list", "table" or "summary", not {what!r}')
+    if what not in ("assess", "table", "bins"):
+        sys.exit(f'WHAT_TO_RUN must be "assess", "list", "table", "summary" or "bins", not {what!r}')
     if training != "all" and training not in TRAINING_FILES:
         sys.exit(f'TRAINING must be one of {list(TRAINING_FILES)} or "all", not {training!r}')
     rows = cluster_row(cluster)
@@ -54,9 +55,16 @@ def run(cluster=CLUSTER, what=WHAT_TO_RUN, training=TRAINING, show_plots=SHOW_PL
         print(f"From usable_clusters.csv:\n{rows.to_string(index=False)}\n")
     if what == "table":
         return cfa.compare_trainings(cluster, members_file)
+    from Phase3_testing import training_bins
+    if what == "bins":
+        for tag in (list(TRAINING_FILES) if training == "all" else [training]):
+            training_bins.run(cluster, TRAINING_FILES[tag], members_file, show=show_plots)
+        return training_bins.compare(cluster, members_file, show=show_plots)
     if training == "all":
-        return cfa.run_all(cluster, members_file)
-    return cfa.main(cluster, train=TRAINING_FILES[training], show=show_plots, members_file=members_file)
+        return cfa.run_all(cluster, members_file)          # each run makes its training bins; the comparison is made at the end
+    passed = cfa.main(cluster, train=TRAINING_FILES[training], show=show_plots, members_file=members_file)
+    training_bins.run(cluster, TRAINING_FILES[training], members_file, show=show_plots)
+    return passed
 
 
 if __name__ == "__main__":
