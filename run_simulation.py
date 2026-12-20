@@ -32,8 +32,9 @@ FEATURE = "Ca H+K"            # the spectral feature the narrow filters are desi
                               # The reported results are all for "Ca H+K". For any other feature read the result WITHOUT the break
                               # filters; for emission features use run_pool_cluster --lines (see the README, "Spectral features")
 T_TOTAL_H = 48.0              # total exposure time [h], shared equally between the filters (Barth: units of 12 h; 60 h is "pushing it")
-N_LIST = [6, 8, 10]           # numbers of narrow filters tried without the break filters (at most MAX_FILTERS in filters.py: 10)
-N_NARROW = [4, 6, 8]          # numbers of narrow filters tried together with the 2 break filters: 6, 8, 10 filters in all
+N_LIST = [6, 8]               # numbers of narrow filters tried without the break filters. Never more than MAX_FILTERS - 2 = 8,
+                              # so the 2 break filters can always be added within the limit of 10 filters (MAX_FILTERS in filters.py)
+N_NARROW = [2, 4, 6, 8]       # numbers of narrow filters tried together with the 2 break filters: 4, 6, 8, 10 filters in all
 VARY_WIDTHS = True            # switch. True: the optimizer also varies each filter's width. False: every filter the same width
 PREFER_PUBLISHED_SIGMA_V = False   # switch. True: use a cluster's published velocity dispersion when usable_clusters.csv has one.
                               # False: use the one measured from the members (a number in set_sigma_v_kms wins either way)

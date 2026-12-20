@@ -88,6 +88,8 @@ def say(text=""):
 from run_simulation import FEATURE as LINE, N_NARROW, PREFER_PUBLISHED_SIGMA_V   # the run settings: set in run_simulation.py (top folder)
 if LINE not in LINE_REST_NM:
     sys.exit(f"FEATURE in run_simulation.py must be one of {list(LINE_REST_NM)}, not {LINE!r}")
+if max(list(N_LIST) + list(N_NARROW)) + 2 > MAX_FILTERS:                # the two break filters must always fit
+    sys.exit(f"N_LIST and N_NARROW in run_simulation.py: at most {MAX_FILTERS - 2} narrow filters, so that the two break filters fit within {MAX_FILTERS}")
 # ===================== END OF USER INPUTS =====================
 MIN_FILTERS = 4                            # the fit has 3 unknowns (brightness, feature depth, redshift), so at least 4 filters
 OUT_DIR = os.path.join(config.REPO, "outputs")

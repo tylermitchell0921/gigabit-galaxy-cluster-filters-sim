@@ -17,8 +17,8 @@ Start with the first two sections. Most runs need nothing else.
 | MEMBERS_FILE | None | file | None = the cluster's galaxies come from the file in usable_clusters.csv. Or name a file to take them from |
 | FEATURE | "Ca H+K" | choice | the spectral feature the narrow filters are designed for, one per run: "Ca H+K", "G band", "Hbeta", "Mg b", "Na D", "Halpha", "OII", "OIII", "NII", "SII". The reported results are all for "Ca H+K" |
 | T_TOTAL_H | 48.0 | number | total exposure time in hours, shared equally between the filters |
-| N_LIST | [6, 8, 10] | list | numbers of narrow filters tried without the break filters |
-| N_NARROW | [4, 6, 8] | list | numbers of narrow filters tried together with the two break filters |
+| N_LIST | [6, 8] | list | numbers of narrow filters tried without the break filters. At most 8, so the two break filters always fit within the limit of 10 |
+| N_NARROW | [2, 4, 6, 8] | list | numbers of narrow filters tried together with the two break filters (4, 6, 8, 10 filters in all). At most 8 |
 | VARY_WIDTHS | True | switch | True = the optimizer also varies each filter's width |
 | PREFER_PUBLISHED_SIGMA_V | False | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
 
