@@ -51,7 +51,7 @@ def main():
     emma_line = next((l for l in test.stdout.splitlines() if "worst difference" in l), "no output")
 
     rows = [
-        ("F2",   "number of filters",                     f"{len(widths)}",                          f"at most {MAX_FILTERS}",                      ok["F2  at most 10 filters"]),
+        ("F2",   "number of filters",                     f"{len(widths)}",                          f"at most {MAX_FILTERS}",                      ok[f"F2  at most {MAX_FILTERS} filters"]),
         ("2.1",  "set centre minus line at mean z",       f"{abs(centre - line_nm):.2f} nm",         f"below BW/2 = {bw / 2:.2f} nm",                ok["2.1 centre offset < BW/2"]),
         ("2.2",  "span of the set",                       f"{edges[-1] - edges[0]:.2f} nm",          f"at least 4 sigma + BW = {4 * sigma_nm + bw:.2f} nm", ok["2.2 span >= 4 sigma + BW"]),
         ("2.3",  "narrowest filter",                      f"{widths.min():.2f} nm",                  f"at least {MIN_WIDTH_NM} nm (Materion; 0.15 as submitted)", ok["2.3 width >= 0.5 nm (Materion)"]),

@@ -181,7 +181,8 @@ The short way: open run_simulation.py, set the inputs at the top, and run it.
 
     FEATURE     = "Ca H+K"        # the spectral feature the filters are designed for, one per run
     T_TOTAL_H   = 48.0            # total exposure time in hours
-    N_LIST      = [6, 8]          # numbers of narrow filters tried (never 10: the two break filters must always fit)
+    MAX_FILTERS = 10              # the most filters the telescope can carry. two are kept for the break filters
+    N_LIST      = [6, 8]          # numbers of narrow filters tried (none above MAX_FILTERS - 2)
     N_NARROW    = [2, 4, 6, 8]    # numbers of narrow filters tried together with the two break filters
 
 The second group are the run settings. Every script reads them from run_simulation.py, so they also apply to the commands below.

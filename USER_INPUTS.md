@@ -17,12 +17,13 @@ Start with the first two sections. Most runs need nothing else.
 | MEMBERS_FILE | None | file | None = the cluster's galaxies come from the file in usable_clusters.csv. Or name a file to take them from |
 | FEATURE | "Ca H+K" | choice | the spectral feature the narrow filters are designed for, one per run: "Ca H+K", "G band", "Hbeta", "Mg b", "Na D", "Halpha", "OII", "OIII", "NII", "SII". The reported results are all for "Ca H+K" |
 | T_TOTAL_H | 48.0 | number | total exposure time in hours, shared equally between the filters |
-| N_LIST | [6, 8] | list | numbers of narrow filters tried without the break filters. At most 8, so the two break filters always fit within the limit of 10 |
-| N_NARROW | [2, 4, 6, 8] | list | numbers of narrow filters tried together with the two break filters (4, 6, 8, 10 filters in all). At most 8 |
+| MAX_FILTERS | 10 | number | the most filters the telescope can carry (requirement F2). Two are kept for the break filters: a run stops if N_LIST or N_NARROW holds more than MAX_FILTERS - 2 |
+| N_LIST | [6, 8] | list | numbers of narrow filters tried without the break filters. None above MAX_FILTERS - 2 |
+| N_NARROW | [2, 4, 6, 8] | list | numbers of narrow filters tried together with the two break filters (4, 6, 8, 10 filters in all). None above MAX_FILTERS - 2. If MAX_FILTERS changes, add or remove counts in these two lists |
 | VARY_WIDTHS | True | switch | True = the optimizer also varies each filter's width |
 | PREFER_PUBLISHED_SIGMA_V | False | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
 
-The last six are the run settings. Every script reads them from run_simulation.py, so they apply however a run is started (run_simulation.py, or a `python3 -m ...` command). They are set in the file; they are not arguments of run().
+The last seven are the run settings. Every script reads them from run_simulation.py, so they apply however a run is started (run_simulation.py, or a `python3 -m ...` command). They are set in the file; they are not arguments of run().
 
 For any feature other than Ca H+K, read the result without the break filters: the break filters sit at the 4000 A break beside Ca H+K and are only tested with that feature. The full assessment builds its template from all training galaxies, which suits absorption features; for emission features use `run_pool_cluster --lines`, which builds the template from emission-line galaxies.
 
@@ -73,7 +74,6 @@ To add a MUSE cluster: add a row to data/clusters.csv, run `python3 data_scripts
 | FILTER_PEAK | 0.80 | number | peak transmission |
 | FILTER_SHAPE | "3cavity" | choice | "3cavity", "gaussian" or "tophat" |
 | MIN_WIDTH_NM | 0.5 | number | narrowest filter allowed |
-| MAX_FILTERS | 10 | number | most filters allowed |
 | RANGE_NM | (300.0, 1000.0) | number | wavelengths a filter may cover |
 | GRID_STEP_NM, GRID_PAD_WIDTHS | 0.025, 2.5 | number | local wavelength grid around the filters |
 | LINE_REST_NM | Ca H+K 395.22, ... | list | rest wavelength of each spectral feature |

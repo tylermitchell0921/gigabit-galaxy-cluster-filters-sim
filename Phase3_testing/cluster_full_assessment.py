@@ -29,7 +29,7 @@ The two cases
 Every filter gets the same time: 48 h / number of filters.
 Steps
   1. Design   same training procedure, redshift draws, cost and optimizer as run_bullet.py. First the narrow filters alone,
-              then 4, 6 and 8 narrow filters designed with the two break filters in place (6, 8 and 10 filters in all; F2 allows 10).
+              then 2, 4, 6 and 8 narrow filters designed with the two break filters in place (never more than MAX_FILTERS in all: F2).
   2. Test     each design on the 48 real Bullet members (fresh noise), and on galaxies that are not in the cluster.
               With break, chosen: lowest cost among the designs that keep wrong velocities within 10% and pass the filter requirements.
   Then, for each of the two cases:
@@ -88,6 +88,8 @@ def say(text=""):
 from run_simulation import FEATURE as LINE, N_NARROW, PREFER_PUBLISHED_SIGMA_V   # the run settings: set in run_simulation.py (top folder)
 if LINE not in LINE_REST_NM:
     sys.exit(f"FEATURE in run_simulation.py must be one of {list(LINE_REST_NM)}, not {LINE!r}")
+if not list(N_LIST) or not list(N_NARROW):
+    sys.exit(f"N_LIST or N_NARROW in run_simulation.py is empty (MAX_FILTERS = {MAX_FILTERS}): type the numbers of narrow filters to try")
 if max(list(N_LIST) + list(N_NARROW)) + 2 > MAX_FILTERS:                # the two break filters must always fit
     sys.exit(f"N_LIST and N_NARROW in run_simulation.py: at most {MAX_FILTERS - 2} narrow filters, so that the two break filters fit within {MAX_FILTERS}")
 # ===================== END OF USER INPUTS =====================

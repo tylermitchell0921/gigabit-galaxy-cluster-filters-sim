@@ -32,9 +32,11 @@ FEATURE = "Ca H+K"            # the spectral feature the narrow filters are desi
                               # The reported results are all for "Ca H+K". For any other feature read the result WITHOUT the break
                               # filters; for emission features use run_pool_cluster --lines (see the README, "Spectral features")
 T_TOTAL_H = 48.0              # total exposure time [h], shared equally between the filters (Barth: units of 12 h; 60 h is "pushing it")
-N_LIST = [6, 8]               # numbers of narrow filters tried without the break filters. Never more than MAX_FILTERS - 2 = 8,
-                              # so the 2 break filters can always be added within the limit of 10 filters (MAX_FILTERS in filters.py)
-N_NARROW = [2, 4, 6, 8]       # numbers of narrow filters tried together with the 2 break filters: 4, 6, 8, 10 filters in all
+MAX_FILTERS = 10              # the most filters the telescope can carry (requirement F2, Netterfield). Two of them are kept for the
+                              # break filters, so a run stops if a list below holds more than MAX_FILTERS - 2 narrow filters
+N_LIST = [6, 8]               # numbers of narrow filters tried without the break filters: none above MAX_FILTERS - 2
+N_NARROW = [2, 4, 6, 8]       # numbers of narrow filters tried together with the 2 break filters (4, 6, 8, 10 filters in all):
+                              # none above MAX_FILTERS - 2. If MAX_FILTERS changes, add or remove counts in these two lists
 VARY_WIDTHS = True            # switch. True: the optimizer also varies each filter's width. False: every filter the same width
 PREFER_PUBLISHED_SIGMA_V = False   # switch. True: use a cluster's published velocity dispersion when usable_clusters.csv has one.
                               # False: use the one measured from the members (a number in set_sigma_v_kms wins either way)

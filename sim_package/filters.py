@@ -7,7 +7,7 @@ FILTER_PEAK = 0.80            # peak transmission (Materion meeting: 80-85% for 
 FILTER_SHAPE = "3cavity"      # Materion MJO 009 PE, Fig. 3 (BP 532, 2 nm): flat top, steep sides, fits 1/(1+|2x|^6).
                               # "gaussian" = what Materion said in the meeting; "tophat" = flat between the edges, zero outside
 MIN_WIDTH_NM = 0.5            # narrowest realistic filter (Materion meeting). Req 2.3 as submitted says 0.15 nm
-MAX_FILTERS = 10              # F2 (Netterfield)
+from run_simulation import MAX_FILTERS   # F2 (Netterfield): the most filters allowed, set in run_simulation.py (top folder)
 RANGE_NM = (300.0, 1000.0)    # F4 / Req 3.1
 GRID_STEP_NM = 0.025          # wavelength step of the local grid
 GRID_PAD_WIDTHS = 2.5         # the local grid extends this many filter widths past the outer edges
@@ -65,7 +65,7 @@ def check_requirements(edges_nm, line, zbar, sigma_z):
     feature_nm = LINE_WIDTH_REST_NM[line] * (1.0 + zbar)              # W in Req 2.3
     set_centre = 0.5 * (edges_nm[0] + edges_nm[-1])
     return {
-        "F2  at most 10 filters":             len(widths) <= MAX_FILTERS,
+        f"F2  at most {MAX_FILTERS} filters":  len(widths) <= MAX_FILTERS,
         "2.1 centre offset < BW/2":           abs(set_centre - line_nm) < bw / 2,
         "2.2 span >= 4 sigma + BW":           edges_nm[-1] - edges_nm[0] >= 4 * sigma_nm + bw - 1e-9,
         "2.3 width >= 0.5 nm (Materion)":     widths.min() >= MIN_WIDTH_NM - 1e-9,
