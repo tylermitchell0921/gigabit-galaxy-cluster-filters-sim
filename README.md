@@ -17,7 +17,7 @@ Client: Prof. Barth Netterfield (GigaBIT).
 
 ## Top folder: where a user starts
 
-**run_simulation.py**: the one file to edit and run. inputs at the top (cluster, what to run, training set, plots on or off), and a function run() that looks the cluster up in usable_clusters.csv and runs the full assessment on it.
+**run_simulation.py**: the one file to edit and run. inputs at the top (cluster, what to run, training set, plots on or off, and the run settings: spectral feature, total exposure time, filter counts), and a function run() that looks the cluster up in usable_clusters.csv and runs the full assessment on it.
 
 **usable_clusters.csv**: table of the clusters that can be run, one row each
 
@@ -27,7 +27,7 @@ Client: Prof. Barth Netterfield (GigaBIT).
 - set_z, set_sigma_v_kms: blank. type a number to make a run use it
 - sigma_v_used_kms, sigma_v_from: the velocity dispersion a run will use, and where it comes from
 
-which velocity dispersion a run uses: the number in set_sigma_v_kms if there is one, else the published one if there is one (when PREFER_PUBLISHED_SIGMA_V in cluster_full_assessment.py is True), else the one measured from the members. the redshift is the one measured from the members unless set_z is filled.
+which velocity dispersion a run uses: the number in set_sigma_v_kms if there is one, else the published one if there is one (when PREFER_PUBLISHED_SIGMA_V in run_simulation.py is True), else the one measured from the members. the redshift is the one measured from the members unless set_z is filled.
 
 the list command adds new clusters to it and leaves existing rows alone.
 
@@ -96,11 +96,10 @@ These two scripts are also the first thing to run when a result looks wrong (see
 
 ## Phase2_full_model: real spectra, line selection, filter optimization
 
-**run_bullet.py**: chooses the filter set for the Bullet Cluster. holds the run settings the other scripts import
+**run_bullet.py**: chooses the filter set for the Bullet Cluster. holds the design settings the other scripts import (the feature, exposure time and filter counts come from run_simulation.py)
 
-- spectral features tried, filter counts tried
-- total exposure time
 - number of training clusters, noise draws, random seeds
+- where the training spectra come from
 
 **extra_filters_test.py**: functions and settings for the two filters either side of the 4000 A break.
 
@@ -176,9 +175,15 @@ The short way: open run_simulation.py, set the inputs at the top, and run it.
     python3 run_simulation.py
 
     CLUSTER     = "Bullet"        # a name from usable_clusters.csv
-    WHAT_TO_RUN = "assess"        # "assess", "list", "table", "summary" or "bins"
+    WHAT_TO_RUN = "assess"        # "assess", "list", "table", "summary", "bins" or "features"
     TRAINING    = "sdss_field"    # "sdss_field", "sdss_clusters", "desi_clusters" or "all"
     SHOW_PLOTS  = False
+
+    FEATURE     = "Ca H+K"        # the spectral feature the filters are designed for, one per run
+    T_TOTAL_H   = 48.0            # total exposure time in hours
+    N_LIST      = [6, 8, 10]      # numbers of filters tried (N_NARROW: with the two break filters)
+
+The second group are the run settings. Every script reads them from run_simulation.py, so they also apply to the commands below.
 
 The same from the command line:
 
@@ -198,6 +203,14 @@ Step by step for the Bullet instead:
     python3 -m Phase2_full_model.run_bullet        # design and test a filter set
     python3 -m Phase3_testing.validate             # check the chosen set against the requirements
     python3 -m Phase2_full_model.plot_filters      # figure of the chosen set over the member spectra
+
+### Spectral features
+
+A run designs for one feature, FEATURE in run_simulation.py. It does not cycle through the features by itself. The sim holds ten (rest wavelengths in sim_package/filters.py): Ca H+K, G band, Hbeta, Mg b, Na D, Halpha, OII, OIII, NII, SII. The reported results are all for Ca H+K, which was the best feature in every cluster tried.
+
+- another feature for one cluster: set FEATURE and run as usual. read the result without the break filters (they sit at the 4000 A break beside Ca H+K and are only tested with that feature). a run replaces the cluster's output folder, so copy it first to keep the old one.
+- every feature on the Bullet in one run: set `WHAT_TO_RUN = "features"` in run_simulation.py. it designs a set for each of the ten features, lists them best first, tests the best five on the real members and keeps the best. a few minutes. with the delivered values it chooses Ca H+K, 8 filters.
+- every feature for the survey clusters and the named mergers, including emission lines (templates from emission-line galaxies): the commands below.
 
 Every spectral feature, cluster by cluster:
 
@@ -291,11 +304,13 @@ spectral features and their rest wavelengths: sim_package/filters.py (LINE_REST_
 
 filter shape, peak transmission, narrowest width: sim_package/filters.py
 
-which features, how many filters, exposure time, seeds: top of Phase2_full_model/run_bullet.py
+which feature, how many filters, exposure time, widths varied or not: the run settings at the top of run_simulation.py
+
+training clusters, noise draws, seeds: top of Phase2_full_model/run_bullet.py
 
 accuracy and reliability rules: top of sim_package/pipeline.py
 
-the cluster: CLUSTER in run_simulation.py. its redshift or velocity dispersion by hand: set_z, set_sigma_v_kms in usable_clusters.csv. published or measured dispersion: PREFER_PUBLISHED_SIGMA_V in Phase3_testing/cluster_full_assessment.py. a new MUSE cluster: a row in data/clusters.csv
+the cluster: CLUSTER in run_simulation.py. its redshift or velocity dispersion by hand: set_z, set_sigma_v_kms in usable_clusters.csv. published or measured dispersion: PREFER_PUBLISHED_SIGMA_V in run_simulation.py. a new MUSE cluster: a row in data/clusters.csv
 
 the training set: --train, or TRAINING_FILE at the top of sim_package/spectra.py
 

@@ -26,13 +26,8 @@ TRAIN_ON = "sdss"                         # "sdss" or "bullet": where the traini
 from sim_package.spectra import TRAINING_FILE       # which file TRAIN_ON = 'sdss' reads (set in spectra.py)
 EMITTER_FRACTION = None                   # fraction of members with Halpha in emission. None = measure it from the target's spectra.
                                           # For a cluster with no spectra yet, set it from the literature (0 = all passive, 1 = all star-forming).
-QUICK = False                             # True: 2 lines, 3 filter counts (about a minute). False: everything.
-# LINES = ["Ca H+K", "Halpha"] if QUICK else list(LINE_REST_NM)
-LINES = ["Ca H+K"]
-# N_LIST = [4, 6, 8] if QUICK else [2, 4, 6, 8, 10]
-N_LIST = [6, 8, 10]
-VARY_WIDTHS = True                       # True: also let Nelder-Mead vary the individual widths
-T_TOTAL_H = 48.0                          # total exposure (Barth: units of 12 h; 60 h is "pushing it")
+from run_simulation import FEATURE, N_LIST, VARY_WIDTHS, T_TOTAL_H   # the run settings: set in run_simulation.py (top folder)
+LINES = [FEATURE]                         # the features this script tries. WHAT_TO_RUN = "features" in run_simulation.py tries them all
 NOISE_CASE = "as_coded"                   # one readout per filter exposure, values from config.py (see pipeline.NOISE_CASES)
 N_TRAIN = 4                               # training clusters (redshift draws)
 N_DRAWS_TRAIN = 10                        # noise draws per training cluster

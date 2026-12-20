@@ -85,8 +85,9 @@ def say(text=""):
 
 
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
-LINE = "Ca H+K"
-N_NARROW = [4, 6, 8]                       # narrow filters tried; with the 2 break filters: 6, 8, 10 in all (F2: at most 10)
+from run_simulation import FEATURE as LINE, N_NARROW, PREFER_PUBLISHED_SIGMA_V   # the run settings: set in run_simulation.py (top folder)
+if LINE not in LINE_REST_NM:
+    sys.exit(f"FEATURE in run_simulation.py must be one of {list(LINE_REST_NM)}, not {LINE!r}")
 # ===================== END OF USER INPUTS =====================
 MIN_FILTERS = 4                            # the fit has 3 unknowns (brightness, feature depth, redshift), so at least 4 filters
 OUT_DIR = os.path.join(config.REPO, "outputs")
@@ -95,8 +96,6 @@ CLUSTER_TABLE = os.path.join(config.REPO, "usable_clusters.csv")     # the table
 # ===================== USER INPUTS: these values can be changed (all are listed in USER_INPUTS.md) =====================
 MEMBER_FILES = ["data/desi_mergers.npz", "data/desi_clusters_training.npz", "data/sdss_clusters_training.npz"]   # searched in this order
 MIN_MEMBERS = 20                           # a cluster needs at least this many galaxies with spectra to be tested on (run_pool_cluster.py's limit)
-PREFER_PUBLISHED_SIGMA_V = False            # True: a run uses a cluster's published velocity spread when usable_clusters.csv has one.
-                                           # False: it uses the spread measured from the members (a number in set_sigma_v_kms wins either way)
 # ===================== END OF USER INPUTS =====================
 BULLET_MEDIAN = 0.478e-10                  # median brightness() of the Bullet's 48 MUSE members, for comparison only (as in run_pool_cluster.py)
 BLUE_END_REST_NM = 360.0                   # blue end of the training spectra (rest frame)
@@ -106,7 +105,7 @@ WHAT_CHANGES = [
      "add a row to data/clusters.csv and run data_scripts/export_muse_cluster.py <name>; or pass --members <file.npz>"),
     ("mean redshift z", "mean of the member galaxies' own redshifts", "follows from the members (the published value in data/clusters.csv is only compared against, in requirement 5.3)"),
     ("velocity spread sigma_v", "standard deviation of the members' redshifts, as a velocity", "follows from the members"),
-    ("where the narrow filters sit", "Ca H+K (rest 395.22 nm) x (1 + z); the optimizer chooses the edges for this cluster", "the rest wavelength: LINE_REST_NM in filters.py"),
+    ("where the narrow filters sit", f"{LINE} (rest {LINE_REST_NM[LINE]:.2f} nm) x (1 + z); the optimizer chooses the edges for this cluster", "the rest wavelength: LINE_REST_NM in filters.py"),
     ("minimum span of the narrow set (requirement 2.2)", "4 x sigma_v, as a wavelength at the line", "follows from sigma_v"),
     ("redshifts the fit searches", "z +- 3 sigma_v", "pipeline.py / fit.py"),
     ("accuracy limit for a correct velocity (requirement 3.3)", "sigma_v / 3", "VERR_FRAC in pipeline.py"),
@@ -121,8 +120,8 @@ WHAT_CHANGES = [
     ("published values compared against (requirement 5.3)", "z and sigma_v columns of data/clusters.csv; the catalogue redshift for the other clusters", "data/clusters.csv"),
     ("output folder", "outputs/<cluster>_cluster_full_assessment/", "automatic"),
 ]
-SAME_FOR_EVERY_CLUSTER = ("48 h in total shared equally between the filters (T_TOTAL_H in run_bullet.py); filter counts tried (N_LIST in run_bullet.py, N_NARROW here); "
-                          "the feature Ca H+K (LINE here); telescope, camera and sky (config.py); 3 sigma detection and the 10% limit on wrong velocities (pipeline.py); "
+SAME_FOR_EVERY_CLUSTER = (f"{T_TOTAL_H:.0f} h in total shared equally between the filters (T_TOTAL_H in run_simulation.py); filter counts tried (N_LIST and N_NARROW in run_simulation.py); "
+                          f"the feature {LINE} (FEATURE in run_simulation.py); telescope, camera and sky (config.py); 3 sigma detection and the 10% limit on wrong velocities (pipeline.py); "
                           "the three training files (TRAININGS here); random seeds (run_bullet.py)")
 FOLDERS = {"filter_set": "one folder per training set: layouts_tested.csv, and with_break/ and without_break/, each with chosen_set.png (the filters over "
                          "the members' spectra), filters.csv (every filter with exposure and signal-to-noise), values.txt, requirements.csv",
@@ -330,7 +329,7 @@ def write_readme():
     """outputs/cluster_full_assessment/README.txt: what is in each folder, and the headline numbers of every saved run."""
     saved = [run_json(tag) for _, tag, _ in TRAININGS if os.path.exists(run_json(tag))]
     first = json.load(open(saved[0])) if saved else {}
-    lines = [f"{first.get('cluster', 'Cluster')} full assessment: narrow Ca H+K filters without and with the two break filters",
+    lines = [f"{first.get('cluster', 'Cluster')} full assessment: narrow {LINE} filters without and with the two break filters",
              f"Made by  python3 -m Phase3_testing.cluster_full_assessment {first.get('target', '<cluster>')} all  (see that file's first lines for what it does)", ""]
     if first:
         lines += [f"{first['n_members']} member galaxies, {first['source']}; mean z {first['zbar']:.4f}, sigma_v {first['sigma_v']:.0f} km/s; "
@@ -451,6 +450,9 @@ def main(name="Bullet", train=None, show=True, members_file=None):
     say(f"   table       : {table_note}")
     say(f"   spectra     : {target_cluster['source']}; median brightness {np.median(brightness(cluster)) / BULLET_MEDIAN:.1f} x the Bullet members'")
     say(f"   feature     : {LINE}, rest {LINE_REST_NM[LINE]:.2f} nm, observed at {LINE_REST_NM[LINE] * (1 + zbar):.2f} nm")
+    if LINE != "Ca H+K":
+        say("   NOTE        : the two break filters sit at the 4000 A break beside Ca H+K and are only tested with that feature. "
+            "For this feature read the result WITHOUT the break filters.")
     say(f"   telescope   : {config.APERTURE_M} m, {config.PIXEL_SCALE_ARCSEC} arcsec per pixel, read noise {config.READ_NOISE_E} e-, dark current {config.DARK_CURRENT_E_S} e-/pixel/s, "
         f"sky {config.SKY_MAG} mag/arcsec^2, {config.PHOT_APERTURE_DIAM_ARCSEC} arcsec aperture")
     say(f"   exposure    : {T_TOTAL_H:.0f} h in total, shared equally between the filters")
@@ -1257,7 +1259,7 @@ def by_redshift(t, show=False):
         ax.set_title("Number of Galaxies", fontsize=10.5, color=ink, loc="left"); ax2.set_title("Share of Members", fontsize=10.5, color=ink, loc="left")
         handles, names = ax.get_legend_handles_labels()
         fig.legend(handles, names, loc="outside lower center", ncol=3, frameon=False, fontsize=9)
-        fig.suptitle(f"Galaxies Measured in {hours:.0f} h, Cluster by Cluster in Order of Redshift (Ca H+K; Trained on {training_title(training.replace(' ', '_'))})\n"
+        fig.suptitle(f"Galaxies Measured in {hours:.0f} h, Cluster by Cluster in Order of Redshift ({LINE}; Trained on {training_title(training.replace(' ', '_'))})\n"
                      "Label: Cluster (Spectra), Redshift, Median Member Brightness Against the Bullet's", fontsize=11.5, color=ink)
         fig.savefig(os.path.join(OUT_DIR, f"cluster_full_assessment_by_redshift_{training.replace(' ', '_')}.png"), dpi=150)
         if not (show and training == first):

@@ -11,10 +11,20 @@ Start with the first two sections. Most runs need nothing else.
 | Name | Delivered value | Kind | What it does |
 |---|---|---|---|
 | CLUSTER | "Bullet" | choice | the cluster to run: a name from the `cluster` column of usable_clusters.csv |
-| WHAT_TO_RUN | "assess" | choice | "assess" = design a set and test it. "list" = the clusters that can be run. "table" = compare the training sets again from saved runs. "summary" = one table of every cluster assessed. "bins" = the training bins again from saved runs |
+| WHAT_TO_RUN | "assess" | choice | "assess" = design a set and test it. "list" = the clusters that can be run. "table" = compare the training sets again from saved runs. "summary" = one table of every cluster assessed. "bins" = the training bins again from saved runs. "features" = every spectral feature tried on the Bullet in one run, best first |
 | TRAINING | "sdss_field" | choice | galaxies the set is designed on: "sdss_field", "sdss_clusters", "desi_clusters", or "all" for the three side by side |
 | SHOW_PLOTS | False | switch | True opens each figure in a window. False only saves them |
 | MEMBERS_FILE | None | file | None = the cluster's galaxies come from the file in usable_clusters.csv. Or name a file to take them from |
+| FEATURE | "Ca H+K" | choice | the spectral feature the narrow filters are designed for, one per run: "Ca H+K", "G band", "Hbeta", "Mg b", "Na D", "Halpha", "OII", "OIII", "NII", "SII". The reported results are all for "Ca H+K" |
+| T_TOTAL_H | 48.0 | number | total exposure time in hours, shared equally between the filters |
+| N_LIST | [6, 8, 10] | list | numbers of narrow filters tried without the break filters |
+| N_NARROW | [4, 6, 8] | list | numbers of narrow filters tried together with the two break filters |
+| VARY_WIDTHS | True | switch | True = the optimizer also varies each filter's width |
+| PREFER_PUBLISHED_SIGMA_V | False | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
+
+The last six are the run settings. Every script reads them from run_simulation.py, so they apply however a run is started (run_simulation.py, or a `python3 -m ...` command). They are set in the file; they are not arguments of run().
+
+For any feature other than Ca H+K, read the result without the break filters: the break filters sit at the 4000 A break beside Ca H+K and are only tested with that feature. The full assessment builds its template from all training galaxies, which suits absorption features; for emission features use `run_pool_cluster --lines`, which builds the template from emission-line galaxies.
 
 # usable_clusters.csv: the clusters, their redshifts and velocity dispersions
 
@@ -112,16 +122,13 @@ N_SPAN_STEPS and SPAN_SIGMAS in the same block are worked out from the three spa
 | TEMPLATE_PAD_NM, TEMPLATE_STEP_NM, TEMPLATE_MIN_REST_NM (spectra.py) | 25.0, 0.02, 361.0 | number | extent and sampling of the fit templates |
 | SDSS_HALF_RANGE_Z (clusters.py) | 0.001 | number | half-width of the redshift range for a cluster's own SDSS training query |
 
-# Phase2_full_model/run_bullet.py: the run settings
+# Phase2_full_model/run_bullet.py: the design settings
 
-The full assessment imports these, so they apply to every cluster.
+The full assessment imports these, so they apply to every cluster. The exposure time, filter counts, feature and width switch are now in run_simulation.py.
 
 | Name | Delivered value | Kind | What it does |
 |---|---|---|---|
-| T_TOTAL_H | 48.0 | number | total exposure, shared equally between the filters |
-| N_LIST | [6, 8, 10] | list | numbers of filters tried |
-| LINES | ["Ca H+K"] | list | spectral features tried by run_bullet.py |
-| VARY_WIDTHS | True | switch | True = the optimizer also varies each filter's width |
+| LINES | [FEATURE] | list | spectral features tried by run_bullet.py: the one in run_simulation.py. `WHAT_TO_RUN = "features"` makes it every feature |
 | TRAIN_ON | "sdss" | choice | "sdss" = the training file. "bullet" = the Bullet members' own spectra |
 | EMITTER_FRACTION | None | number / switch | None = measure the share of emission-line galaxies from the members. Or a number from 0 to 1 |
 | NOISE_CASE | "as_coded" | choice | which entry of pipeline.NOISE_CASES |
@@ -129,7 +136,6 @@ The full assessment imports these, so they apply to every cluster.
 | N_DRAWS_FINAL, FINAL_SEED | 120, 999 | number | noise draws and seed for the reported numbers |
 | N_FINAL | 5 | number | how many of the best sets are tested on the real members |
 | PLOT_AT_SETS | (50, 100, 150, 200, 250) | list / switch | run_bullet.py shows the set being tried at these points. **() = no plots** |
-| QUICK | False | (none) | does nothing at present: the two lines it controlled are commented out |
 
 # Phase2_full_model/extra_filters_test.py: the break filters
 
@@ -144,11 +150,8 @@ The full assessment imports these, so they apply to every cluster.
 
 | Name | Delivered value | Kind | What it does |
 |---|---|---|---|
-| LINE (cluster_full_assessment.py) | "Ca H+K" | choice | the spectral feature the full assessment designs for |
-| N_NARROW (cluster_full_assessment.py) | [4, 6, 8] | list | narrow filters tried together with the two break filters |
 | MEMBER_FILES (cluster_full_assessment.py) | mergers, DESI clusters, SDSS clusters | list | files searched for a cluster's galaxies, in this order |
 | MIN_MEMBERS (cluster_full_assessment.py) | 20 | number | fewest member galaxies a cluster needs |
-| PREFER_PUBLISHED_SIGMA_V (cluster_full_assessment.py) | False | switch | True = use a cluster's published velocity dispersion when usable_clusters.csv has one. False = use the one measured from the members |
 | TIMES_H (exposure_sweep.py) | 12 to 1,000,000 | list | total exposure times of the sweep |
 | N_DRAWS (exposure_sweep.py) | 60 | number | noise draws per exposure time in the sweep (the full assessment uses it too) |
 | HALF (exposure_sweep.py) | 0.5 | number | a galaxy is "measured" if correct in at least this share of observations |
@@ -229,12 +232,12 @@ Random seeds (TRAIN_SEED 11, FINAL_SEED 999) are arbitrary by nature; they are f
 | Show plot windows | SHOW_PLOTS, run_simulation.py | True / False |
 | One training set or all three | TRAINING, run_simulation.py | a name / "all" |
 | Cosmic rays | COSMIC_RAY_RATE_CM2_S, config.py | a rate / 0 |
-| Vary individual filter widths | VARY_WIDTHS, run_bullet.py | True / False |
+| Vary individual filter widths | VARY_WIDTHS, run_simulation.py | True / False |
 | Emission-line share from the members | EMITTER_FRACTION, run_bullet.py | None / a number |
 | Filter shape | FILTER_SHAPE, filters.py | "3cavity" / "gaussian" / "tophat" |
 | Progress plots in run_bullet.py | PLOT_AT_SETS, run_bullet.py | a list / () |
 | Set a cluster's redshift or dispersion by hand | set_z, set_sigma_v_kms, usable_clusters.csv | a number / blank |
-| Published or measured velocity dispersion | PREFER_PUBLISHED_SIGMA_V, cluster_full_assessment.py | True / False |
+| Published or measured velocity dispersion | PREFER_PUBLISHED_SIGMA_V, run_simulation.py | True / False |
 
 The full assessment always runs both cases (without and with the two break filters) and always runs the exposure sweep.
 There is no switch to run one case only or to skip the sweep.
