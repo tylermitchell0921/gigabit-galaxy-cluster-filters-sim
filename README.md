@@ -163,6 +163,11 @@ The first four are in one zip file (86.5 MB): [gigabit-data-folders.zip](https:/
 
 **results/cluster_full_assessment_by_redshift**: galaxies measured in 48 h, cluster by cluster in order of redshift (table and one figure per training set).
 
+The full output folders of every run are too large for the repository and are in two zip files:
+
+- [gigabit-results-all-clusters.zip](https://utoronto-my.sharepoint.com/:u:/r/personal/t_mitchell_mail_utoronto_ca/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Ft%5Fmitchell%5Fmail%5Futoronto%5Fca%2FDocuments%2Fgigabit%2Dresults%2Dall%2Dclusters%2Ezip&parent=%2Fpersonal%2Ft%5Fmitchell%5Fmail%5Futoronto%5Fca%2FDocuments&share=cQoAk%5FlN7KC4T5EIg%5FcQLwavEgUDBOmF8x5LMMnT%2Dw7Uv4XogQ) (224 MB): every output folder, with figures
+- [gigabit-results-numbers-only.zip](https://utoronto-my.sharepoint.com/:u:/r/personal/t_mitchell_mail_utoronto_ca/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Ft%5Fmitchell%5Fmail%5Futoronto%5Fca%2FDocuments%2Fgigabit%2Dresults%2Dnumbers%2Donly%2Ezip&parent=%2Fpersonal%2Ft%5Fmitchell%5Fmail%5Futoronto%5Fca%2FDocuments&share=cQpLfc2xBnTOTJwilgeJ5Ue0EgUD9xjIir8UWvE3Bm0wHW%5F0dg) (2.5 MB): the same without figures (tables and text only)
+
 ## How to use
 
 Packages needed are listed in requirements.txt, and the extra ones for data_scripts/ in requirements-data.txt:
