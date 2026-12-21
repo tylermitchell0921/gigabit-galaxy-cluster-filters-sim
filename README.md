@@ -4,6 +4,8 @@ Given a galaxy cluster, the simulation chooses a set of narrowband filters for G
 cluster's galaxies would get a correct radial velocity from images through those filters.
 All commands are run from the top folder of the repo.
 
+The user manual, [GigaBIT_Filter_Simulation_User_Manual.pdf](GigaBIT_Filter_Simulation_User_Manual.pdf), takes a new user from installation to a full result.
+
 ## Contributors
 
 ESC471 Engineering Science Capstone, University of Toronto, Fall 2026.
